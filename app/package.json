@@ -63,5 +63,9 @@
     "web": "expo start --web",
     "lint": "expo lint"
   },
-  "private": true
+  "private": true,
+  "allowScripts": {
+    "@tailwindcss/oxide@4.1.12": true,
+    "@parcel/watcher@2.6.0": true
+  }
 }
