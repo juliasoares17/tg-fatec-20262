@@ -1,99 +1,147 @@
-import * as Device from 'expo-device';
-import { Link } from "expo-router";
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
+import { useState } from "react";
+import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Aterramento } from "@/components/inicio/Aterramento";
+import { botaoPrincipal, cartao, texto, textoSecundario } from "@/constants/estilos";
+import { curiosidadeDoDia } from "@/data/curiosidades";
+import { hoje, useInicio } from "@/store/inicio";
+import { calcularNivel, usePet } from "@/store/pet";
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+// Máquina de estados simples da expressão do pet
+function expressaoDoPet(ultimaAtividadeEm: string, nivel: number) {
+  const hora = new Date().getHours();
+  const minutosDesdeAtividade = ultimaAtividadeEm
+    ? (Date.now() - new Date(ultimaAtividadeEm).getTime()) / 60000
+    : Infinity;
+
+  if (hora >= 22 || hora < 6) return { emoji: "😴", frase: "está com sono" };
+  if (minutosDesdeAtividade < 10) return { emoji: "😄", frase: "está feliz com você" };
+  if (nivel >= 3) return { emoji: "🥰", frase: "adora a sua companhia" };
+  return { emoji: "🙂", frase: "está em paz" };
 }
 
-export default function HomeScreen() {
+export default function Inicio() {
+  const pet = usePet();
+  const { metas, curiosidadeLidaEm, adicionarMeta, removerMeta, concluirMeta, marcarCuriosidadeLida } =
+    useInicio();
+
+  const [novaMeta, setNovaMeta] = useState("");
+  const [aterramentoAberto, setAterramentoAberto] = useState(false);
+
+  const { nivel } = calcularNivel(pet.vinculo);
+  const expressao = expressaoDoPet(pet.ultimaAtividadeEm, nivel);
+
+  function concluir(id: string) {
+    if (concluirMeta(id)) {
+      pet.registrarAtividade("meta");
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
+  }
+
+  function confirmarRemocao(id: string, titulo: string) {
+    Alert.alert("Remover meta", `Deseja remover "${titulo}"?`, [
+      { text: "Cancelar", style: "cancel" },
+      { text: "Remover", style: "destructive", onPress: () => removerMeta(id) },
+    ]);
+  }
+
+  function adicionar() {
+    const titulo = novaMeta.trim();
+    if (!titulo) return;
+    adicionarMeta(titulo);
+    setNovaMeta("");
+  }
+
+  function lerCuriosidade() {
+    if (marcarCuriosidadeLida()) {
+      pet.registrarAtividade("curiosidade");
+    }
+  }
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }}>
+        {/* PET */}
+        <View className={`${cartao} items-center gap-1 py-6`}>
+          <Text style={{ fontSize: 96 }}>{expressao.emoji}</Text>
+          <Text className={`text-xl font-bold ${texto}`}>
+            {pet.nome} {expressao.frase}
+          </Text>
+          <Text className={textoSecundario}>Vínculo: nível {nivel}</Text>
+        </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        {/* ATALHOS */}
+        <View className="flex-row gap-3">
+          <Pressable onPress={() => router.navigate("/conversa")} className={`${cartao} flex-1 items-center`}>
+            <Text className="text-3xl">💬</Text>
+            <Text className={`text-center ${texto}`}>Conversar</Text>
+          </Pressable>
+          <Pressable onPress={() => setAterramentoAberto(true)} className={`${cartao} flex-1 items-center`}>
+            <Text className="text-3xl">🌈</Text>
+            <Text className={`text-center ${texto}`}>Aterramento</Text>
+          </Pressable>
+          <View className={`${cartao} flex-1 items-center opacity-50`}>
+            <Text className="text-3xl">🧠</Text>
+            <Text className={`text-center ${texto}`}>Memória</Text>
+            <Text className={`text-xs ${textoSecundario}`}>Em breve</Text>
+          </View>
+        </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        {/* METAS */}
+        <View className="gap-3">
+          <Text className={`text-2xl font-bold ${texto}`}>Metas de hoje</Text>
+          {metas.map((meta) => {
+            const concluida = hoje(meta.concluidaEm);
+            return (
+              <Pressable
+                key={meta.id}
+                onPress={() => concluir(meta.id)}
+                onLongPress={() => confirmarRemocao(meta.id, meta.titulo)}
+                className={`${cartao} flex-row items-center gap-3`}
+              >
+                <Text className="text-2xl">{concluida ? "✅" : "⬜"}</Text>
+                <Text className={`flex-1 text-base ${texto} ${concluida ? "line-through opacity-60" : ""}`}>
+                  {meta.titulo}
+                </Text>
+              </Pressable>
+            );
+          })}
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+          <View className="flex-row gap-2">
+            <TextInput
+              value={novaMeta}
+              onChangeText={setNovaMeta}
+              onSubmitEditing={adicionar}
+              placeholder="Nova meta..."
+              placeholderTextColor="#999"
+              className={`flex-1 border border-neutral-300 dark:border-neutral-600 rounded-full px-4 py-2 ${texto}`}
+            />
+            <Pressable onPress={adicionar} className={botaoPrincipal}>
+              <Text className="text-white font-bold">Adicionar</Text>
+            </Pressable>
+          </View>
+          <Text className={`text-xs ${textoSecundario}`}>Toque para concluir. Segure para remover.</Text>
+        </View>
+
+        {/* CURIOSIDADE DO DIA */}
+        <View className={`${cartao} gap-3`}>
+          <Text className={`text-lg font-bold ${texto}`}>💡 Curiosidade do dia</Text>
+          <Text className={texto}>{curiosidadeDoDia()}</Text>
+          {hoje(curiosidadeLidaEm) ? (
+            <Text className={textoSecundario}>Você já leu a curiosidade de hoje!</Text>
+          ) : (
+            <Pressable onPress={lerCuriosidade} className={`${botaoPrincipal} self-start`}>
+              <Text className="text-white font-bold">Que legal!</Text>
+            </Pressable>
+          )}
+        </View>
+      </ScrollView>
+
+      <Modal visible={aterramentoAberto} animationType="slide" onRequestClose={() => setAterramentoAberto(false)}>
+        <Aterramento onFechar={() => setAterramentoAberto(false)} />
+      </Modal>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});

@@ -50,6 +50,7 @@ type EstadoPet = {
   criadoEm: string;
   vinculo: number;
   diamantes: number;
+  ultimaAtividadeEm: string;
   tracos: Record<Traco, number>;
   setNome: (nome: string) => void;
   setNomeHumano: (nomeHumano: string) => void;
@@ -63,6 +64,7 @@ export const usePet = create<EstadoPet>()(
       nome: "Pipoca",
       nomeHumano: "",
       criadoEm: "",
+      ultimaAtividadeEm: "",
       vinculo: 0,
       diamantes: 0,
       tracos: { curiosidade: 0, determinacao: 0, confianca: 0, gentileza: 0, sabedoria: 0 },
@@ -81,6 +83,7 @@ export const usePet = create<EstadoPet>()(
             vinculo: estado.vinculo + recompensa.vinculo,
             diamantes: estado.diamantes + recompensa.diamantes,
             tracos,
+            ultimaAtividadeEm: new Date().toISOString(),
           };
         }),
 
