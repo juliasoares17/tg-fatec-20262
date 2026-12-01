@@ -47,8 +47,8 @@ export default function Conversa() {
 
     try {
       const resposta = await enviarMensagem(mensagem, historico, {
-        nome_pet: pet.nome,
-        nome_humano: pet.nomeHumano,
+        nome_mascote: pet.nome,
+        nome_usuario: pet.nomeUsuario,
         tracos: pet.tracos,
         nivel_vinculo: calcularNivel(pet.vinculo).nivel,
       });
@@ -107,7 +107,7 @@ export default function Conversa() {
           <Text className={`text-center mt-10 ${textoSecundario}`}>Diga oi para {pet.nome}!</Text>
         }
         renderItem={({ item }) => {
-          const doUsuario = item.papel === "usuario";
+          const doUsuario = item.autor === "usuario";
           return (
             <View
               className={`max-w-[80%] rounded-2xl px-4 py-2 ${

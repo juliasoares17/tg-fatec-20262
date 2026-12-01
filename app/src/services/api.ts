@@ -4,8 +4,8 @@ import type { Traco } from "@/store/pet";
 const SERVIDOR = process.env.EXPO_PUBLIC_API_URL;
 
 export type ContextoPet = {
-  nome_pet: string;
-  nome_humano: string;
+  nome_mascote: string;
+  nome_usuario: string;
   tracos: Record<Traco, number>;
   nivel_vinculo: number;
 };
@@ -20,7 +20,7 @@ export async function enviarMensagem(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       mensagem,
-      historico: historico.map((item) => ({ papel: item.papel, texto: item.texto })),
+      historico: historico.map((item) => ({ autor: item.autor, texto: item.texto })),
       contexto,
     }),
   });

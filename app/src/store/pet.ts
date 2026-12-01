@@ -1,6 +1,7 @@
 import Storage from "expo-sqlite/kv-store";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { useAtividades } from "@/store/atividades";
 
 export type Traco = "curiosidade" | "determinacao" | "confianca" | "gentileza" | "sabedoria";
 export type Atividade =
@@ -8,7 +9,7 @@ export type Atividade =
   | "reflexao"
   | "respiracao"
   | "aterramento"
-  | "timer"
+  | "foco"
   | "meta"
   | "afirmacao"
   | "curiosidade"
@@ -30,38 +31,38 @@ type Recompensa = {
 
 // Quanto cada atividade rende de vínculo, diamantes e traços
 export const RECOMPENSAS: Record<Atividade, Recompensa> = {
-  conversa: { vinculo: 1, diamantes: 1, tracos: { gentileza: 1 } },
-  reflexao: { vinculo: 5, diamantes: 3, tracos: { sabedoria: 3 } },
-  respiracao: { vinculo: 3, diamantes: 2, tracos: { gentileza: 2 } },
-  aterramento: { vinculo: 3, diamantes: 2, tracos: { gentileza: 1, sabedoria: 1 } },
-  timer: { vinculo: 4, diamantes: 3, tracos: { determinacao: 3 } },
-  meta: { vinculo: 3, diamantes: 2, tracos: { determinacao: 2 } },
-  afirmacao: { vinculo: 3, diamantes: 2, tracos: { confianca: 3 } },
-  curiosidade: { vinculo: 1, diamantes: 1, tracos: { curiosidade: 2 } },
-  jogoMemoria: { vinculo: 2, diamantes: 2, tracos: { determinacao: 1, confianca: 1 } },
+  reflexao: { vinculo: 5, diamantes: 10, tracos: { sabedoria: 3 } },
+  foco: { vinculo: 4, diamantes: 8, tracos: { determinacao: 2 } },
+  aterramento: { vinculo: 4, diamantes: 7, tracos: { gentileza: 2 } },
+  meta: { vinculo: 3, diamantes: 5, tracos: { determinacao: 2 } },
+  respiracao: { vinculo: 3, diamantes: 5, tracos: { gentileza: 2 } },
+  afirmacao: { vinculo: 3, diamantes: 4, tracos: { confianca: 2 } },
+  jogoMemoria: { vinculo: 2, diamantes: 3, tracos: { curiosidade: 1 } },
+  curiosidade: { vinculo: 1, diamantes: 1, tracos: { curiosidade: 1 } },
+  conversa: { vinculo: 1, diamantes: 0, tracos: { confianca: 1 } },
 };
 
 const PONTOS_POR_NIVEL = 50;
 
 type EstadoPet = {
   nome: string;
-  nomeHumano: string;
+  nomeUsuario: string;
   criadoEm: string;
   vinculo: number;
   diamantes: number;
   ultimaAtividadeEm: string;
   tracos: Record<Traco, number>;
   setNome: (nome: string) => void;
-  setNomeHumano: (nomeHumano: string) => void;
+  setnomeUsuario: (nomeUsuario: string) => void;
   registrarAtividade: (atividade: Atividade) => void;
   garantirDataDeCriacao: () => void;
 };
 
 export const usePet = create<EstadoPet>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       nome: "Pipoca",
-      nomeHumano: "",
+      nomeUsuario: "",
       criadoEm: "",
       ultimaAtividadeEm: "",
       vinculo: 0,
@@ -69,9 +70,22 @@ export const usePet = create<EstadoPet>()(
       tracos: { curiosidade: 0, determinacao: 0, confianca: 0, gentileza: 0, sabedoria: 0 },
 
       setNome: (nome) => set({ nome }),
-      setNomeHumano: (nomeHumano) => set({ nomeHumano }),
+      setnomeUsuario: (nomeUsuario) => set({ nomeUsuario }),
 
-      registrarAtividade: (atividade) =>
+      registrarAtividade: (atividade) => {
+        const agora = new Date();
+        const { ultimaAtividadeEm } = get();
+        const atividades = useAtividades.getState();
+
+        // Sem recompensa se o relógio do celular voltou no tempo.
+        const relogioAtrasado = !!ultimaAtividadeEm && agora < new Date(ultimaAtividadeEm);
+        // ou se a conversa já foi recompensada hoje.
+        const conversaRepetida = atividade === "conversa" && atividades.jaFeitaHoje("conversa");
+
+        // O histórico registra a atividade em qualquer caso.
+        atividades.registrar(atividade);
+        if (relogioAtrasado || conversaRepetida) return;
+
         set((estado) => {
           const recompensa = RECOMPENSAS[atividade];
           const tracos = { ...estado.tracos };
@@ -82,9 +96,10 @@ export const usePet = create<EstadoPet>()(
             vinculo: estado.vinculo + recompensa.vinculo,
             diamantes: estado.diamantes + recompensa.diamantes,
             tracos,
-            ultimaAtividadeEm: new Date().toISOString(),
+            ultimaAtividadeEm: agora.toISOString(),
           };
-        }),
+        });
+      },
 
       // Grava a data de criação do pet só na primeira vez que o app é aberto
       garantirDataDeCriacao: () =>

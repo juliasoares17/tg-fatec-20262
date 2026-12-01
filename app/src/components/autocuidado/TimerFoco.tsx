@@ -32,7 +32,7 @@ export function TimerFoco({ onFechar }: { onFechar: () => void }) {
       if (segundos === 0) {
         setTerminaEm(null);
         setConcluido(true);
-        usePet.getState().registrarAtividade("timer");
+        usePet.getState().registrarAtividade("foco");
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
     }, 250);

@@ -4,18 +4,18 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { diaHoje } from "@/utils/datas";
 
-export type Papel = "usuario" | "pet";
+export type Autor = "usuario" | "pet";
 
 export type Mensagem = {
   id: string;
-  papel: Papel;
+  autor: Autor;
   texto: string;
   criadaEm: string;
 };
 
 type EstadoConversa = {
   mensagens: Mensagem[];
-  adicionarMensagem: (papel: Papel, texto: string) => void;
+  adicionarMensagem: (autor: Autor, texto: string) => void;
   descartarMensagensAntigas: () => void;
 };
 
@@ -24,11 +24,11 @@ export const useConversa = create<EstadoConversa>()(
     (set) => ({
       mensagens: [],
 
-      adicionarMensagem: (papel, texto) =>
+      adicionarMensagem: (autor, texto) =>
         set((estado) => ({
           mensagens: [
             ...estado.mensagens,
-            { id: Crypto.randomUUID(), papel, texto, criadaEm: new Date().toISOString() },
+            { id: Crypto.randomUUID(), autor, texto, criadaEm: new Date().toISOString() },
           ],
         })),
 

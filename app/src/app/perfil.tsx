@@ -34,8 +34,8 @@ export default function Perfil() {
 
         <Text className={textoSecundario}>Seu nome</Text>
         <TextInput
-          value={pet.nomeHumano}
-          onChangeText={pet.setNomeHumano}
+          value={pet.nomeUsuario}
+          onChangeText={pet.setnomeUsuario}
           placeholder="Como o pet deve te chamar?"
           placeholderTextColor="#999"
           className={campo}

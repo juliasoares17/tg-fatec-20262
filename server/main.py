@@ -58,13 +58,13 @@ MAXIMO_HISTORICO = 10
 # ---------- Formato dos dados recebidos ----------
 
 class ItemHistorico(BaseModel):
-    papel: Literal["usuario", "pet"]
+    autor: Literal["usuario", "pet"]
     texto: str
 
 
 class Contexto(BaseModel):
-    nome_pet: str
-    nome_humano: str = ""
+    nome_mascote: str
+    nome_usuario: str = ""
     tracos: dict[str, int] = Field(default_factory=dict)
     nivel_vinculo: int = 1
 
@@ -103,10 +103,10 @@ def descrever_vinculo(nivel: int) -> str:
 
 
 def montar_contexto(contexto: Contexto) -> str:
-    partes = [f" Seu nome é {contexto.nome_pet}."]
+    partes = [f" Seu nome é {contexto.nome_mascote}."]
 
-    if contexto.nome_humano:
-        partes.append(f" O nome do usuário é {contexto.nome_humano}.")
+    if contexto.nome_usuario:
+        partes.append(f" O nome do usuário é {contexto.nome_usuario}.")
 
     partes.append(descrever_vinculo(contexto.nivel_vinculo))
     tracos_ordenados = sorted(contexto.tracos.items(), key=lambda item: item[1], reverse=True)
@@ -123,7 +123,7 @@ def montar_contexto(contexto: Contexto) -> str:
 def converter_historico(historico: list[ItemHistorico]):
     mensagens = []
     for item in historico[-MAXIMO_HISTORICO:]:
-        if item.papel == "usuario":
+        if item.autor == "usuario":
             mensagens.append(HumanMessage(content=item.texto))
         else:
             mensagens.append(AIMessage(content=item.texto))
