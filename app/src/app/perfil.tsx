@@ -1,5 +1,5 @@
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
-
+import { nivelDoTraco } from "@/utils/tracos";
 import {calcularNivel,
   idadeEmDias,
   NOMES_TRACOS,
@@ -52,14 +52,17 @@ export default function Perfil() {
       {/* PERSONALIDADE */}
       <View className="gap-3">
         <Text className={`text-2xl font-bold text-black `}>Personalidade</Text>
-        {(Object.keys(NOMES_TRACOS) as Traco[]).map((traco) => (
-          <View key={traco} className="gap-1">
-            <Text className={`text-black `}>
-              {NOMES_TRACOS[traco]} — {pet.tracos[traco]}%
-            </Text>
-            <Barra valor={pet.tracos[traco] / 100} />
-          </View>
-        ))}
+        {(Object.keys(NOMES_TRACOS) as Traco[]).map((traco) => {
+          const { nivel, progresso } = nivelDoTraco(pet.tracos[traco]);
+          return (
+            <View key={traco} className="gap-1">
+              <Text className="text-black">
+                {NOMES_TRACOS[traco]} — nível {nivel}
+              </Text>
+              <Barra valor={progresso} />
+            </View>
+          );
+        })}
       </View>
 
       {/* MEMÓRIAS */}

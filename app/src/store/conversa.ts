@@ -2,6 +2,7 @@ import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { diaHoje } from "@/utils/datas";
 
 export type Papel = "usuario" | "pet";
 
@@ -18,10 +19,6 @@ type EstadoConversa = {
   descartarMensagensAntigas: () => void;
 };
 
-function hoje(dataIso: string) {
-  return new Date(dataIso).toDateString() === new Date().toDateString();
-}
-
 export const useConversa = create<EstadoConversa>()(
   persist(
     (set) => ({
@@ -37,7 +34,7 @@ export const useConversa = create<EstadoConversa>()(
 
       descartarMensagensAntigas: () =>
         set((estado) => ({
-          mensagens: estado.mensagens.filter((mensagem) => hoje(mensagem.criadaEm)),
+          mensagens: estado.mensagens.filter((mensagem) => diaHoje(mensagem.criadaEm)),
         })),
     }),
     {

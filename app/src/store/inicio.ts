@@ -2,16 +2,13 @@ import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { diaHoje } from "@/utils/datas";
 
 export type Meta = {
   id: string;
   titulo: string;
   concluidaEm: string | null;
 };
-
-export function hoje(dataIso: string | null) {
-  return !!dataIso && new Date(dataIso).toDateString() === new Date().toDateString();
-}
 
 const METAS_INICIAIS = ["Beber água", "Escovar os dentes", "Fazer uma pausa para alongar", "Comer uma fruta"];
 
@@ -41,7 +38,7 @@ export const useInicio = create<EstadoInicio>()(
       // Retorna true só se a meta foi concluída AGORA (e não já estava concluída hoje)
       concluirMeta: (id) => {
         const meta = get().metas.find((item) => item.id === id);
-        if (!meta || hoje(meta.concluidaEm)) return false;
+        if (!meta || diaHoje(meta.concluidaEm)) return false;
 
         set((estado) => ({
           metas: estado.metas.map((item) =>
@@ -52,7 +49,7 @@ export const useInicio = create<EstadoInicio>()(
       },
 
       marcarCuriosidadeLida: () => {
-        if (hoje(get().curiosidadeLidaEm)) return false;
+        if (diaHoje(get().curiosidadeLidaEm)) return false;
         set({ curiosidadeLidaEm: new Date().toISOString() });
         return true;
       },

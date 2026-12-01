@@ -42,7 +42,6 @@ export const RECOMPENSAS: Record<Atividade, Recompensa> = {
 };
 
 const PONTOS_POR_NIVEL = 50;
-const MAXIMO_TRACO = 100;
 
 type EstadoPet = {
   nome: string;
@@ -77,7 +76,7 @@ export const usePet = create<EstadoPet>()(
           const recompensa = RECOMPENSAS[atividade];
           const tracos = { ...estado.tracos };
           for (const [traco, pontos] of Object.entries(recompensa.tracos) as [Traco, number][]) {
-            tracos[traco] = Math.min(MAXIMO_TRACO, tracos[traco] + pontos);
+            tracos[traco] = tracos[traco] + pontos;
           }
           return {
             vinculo: estado.vinculo + recompensa.vinculo,

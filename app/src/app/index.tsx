@@ -6,7 +6,8 @@ import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from "reac
 import { Aterramento } from "@/components/inicio/Aterramento";
 import { botaoPrincipal, cartao, texto, textoSecundario } from "@/constants/estilos";
 import { curiosidadeDoDia } from "@/data/curiosidades";
-import { hoje, useInicio } from "@/store/inicio";
+import { useInicio } from "@/store/inicio";
+import { diaHoje } from "@/utils/datas";
 import { calcularNivel, usePet } from "@/store/pet";
 
 // Máquina de estados simples da expressão do pet
@@ -93,7 +94,7 @@ export default function Inicio() {
         <View className="gap-3">
           <Text className={`text-2xl font-bold ${texto}`}>Metas de hoje</Text>
           {metas.map((meta) => {
-            const concluida = hoje(meta.concluidaEm);
+            const concluida = diaHoje(meta.concluidaEm);
             return (
               <Pressable
                 key={meta.id}
@@ -129,7 +130,7 @@ export default function Inicio() {
         <View className={`${cartao} gap-3`}>
           <Text className={`text-lg font-bold ${texto}`}>💡 Curiosidade do dia</Text>
           <Text className={texto}>{curiosidadeDoDia()}</Text>
-          {hoje(curiosidadeLidaEm) ? (
+          {diaHoje(curiosidadeLidaEm) ? (
             <Text className={textoSecundario}>Você já leu a curiosidade de hoje!</Text>
           ) : (
             <Pressable onPress={lerCuriosidade} className={`${botaoPrincipal} self-start`}>
