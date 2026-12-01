@@ -4,10 +4,9 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import type { Atividade } from "@/store/pet";
-import { diaHoje } from "@/utils/datas";
+import { diaHoje, UM_DIA_EM_MS } from "@/utils/datas";
 
 const DIAS_DE_HISTORICO = 30;
-const UM_DIA_EM_MS = 24 * 60 * 60 * 1000;
 
 export type RegistroAtividade = {
   id: string;

@@ -3,18 +3,15 @@ import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
 } from "expo-speech-recognition";
-import { useRef, useState } from "react";
-import {
-  FlatList,
-  KeyboardAvoidingView,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FlatList, KeyboardAvoidingView, Pressable, Text, TextInput, View, AppState } from "react-native";
 
 import { enviarMensagem } from "@/services/api";
-import { useConversa } from "@/store/conversa";
+import { BalaoMensagem } from "@/components/conversa/BalaoMensagem";
+import { ConversasAnteriores } from "@/components/conversa/ConversasAnteriores";
+import { diaDaMensagem, useConversa } from "@/store/conversa";
+import { dataLocal } from "@/utils/datas";
 import { calcularNivel, usePet } from "@/store/pet";
 
 const texto = "text-neutral-900 dark:text-neutral-100";
@@ -30,6 +27,28 @@ export default function Conversa() {
   const [ouvindo, setOuvindo] = useState(false);
   const [erro, setErro] = useState("");
   const lista = useRef<FlatList>(null);
+  const [historicoAberto, setHistoricoAberto] = useState(false);
+  // Dia em que o usuário abriu a conversa; a tela mostra as mensagens a partir dele.
+  const [diaDaConversa, setDiaDaConversa] = useState(dataLocal);
+
+  // Ao voltar para a aba, a conversa passa a começar no dia atual.
+  useFocusEffect(
+    useCallback(() => {
+      setDiaDaConversa(dataLocal());
+    }, [])
+  );
+
+  // O mesmo acontece quando o usuário volta ao aplicativo depois de sair dele.
+  useEffect(() => {
+    const assinatura = AppState.addEventListener("change", (situacao) => {
+      if (situacao === "active") setDiaDaConversa(dataLocal());
+    });
+    return () => assinatura.remove();
+  }, []);
+
+  const mensagensVisiveis = mensagens.filter(
+    (mensagem) => diaDaMensagem(mensagem) >= diaDaConversa
+  );
 
   // ---------- Envio de mensagens ----------
 
@@ -40,8 +59,8 @@ export default function Conversa() {
     setEntrada("");
     setErro("");
 
-    // O histórico são as mensagens ANTERIORES à nova
-    const historico = useConversa.getState().mensagens;
+    // As 10 mensagens mais recentes, de qualquer dia, para o mascote não perder o fio da conversa.
+    const historico = useConversa.getState().mensagens.slice(-10);
     adicionarMensagem("usuario", mensagem);
     setCarregando(true);
 
@@ -97,27 +116,19 @@ export default function Conversa() {
 
   return (
     <KeyboardAvoidingView className="flex-1" behavior="padding" keyboardVerticalOffset={90}>
+      <Pressable onPress={() => setHistoricoAberto(true)} className="px-4 pt-3">
+        <Text className="text-emerald-600">🕘 Conversas anteriores</Text>
+      </Pressable>
       <FlatList
         ref={lista}
-        data={mensagens}
+        data={mensagensVisiveis}
         keyExtractor={(mensagem) => mensagem.id}
         contentContainerStyle={{ padding: 16, gap: 8 }}
         onContentSizeChange={() => lista.current?.scrollToEnd({ animated: true })}
         ListEmptyComponent={
           <Text className={`text-center mt-10 ${textoSecundario}`}>Diga oi para {pet.nome}!</Text>
         }
-        renderItem={({ item }) => {
-          const doUsuario = item.autor === "usuario";
-          return (
-            <View
-              className={`max-w-[80%] rounded-2xl px-4 py-2 ${
-                doUsuario ? "self-end bg-emerald-500" : "self-start bg-neutral-200 dark:bg-neutral-700"
-              }`}
-            >
-              <Text className={doUsuario ? "text-white" : texto}>{item.texto}</Text>
-            </View>
-          );
-        }}
+        renderItem={({ item }) => <BalaoMensagem mensagem={item} />}
       />
 
       {carregando && <Text className={`px-4 pb-1 ${textoSecundario}`}>{pet.nome} está pensando...</Text>}
@@ -151,6 +162,7 @@ export default function Conversa() {
           <Text className="text-white text-xl">➤</Text>
         </Pressable>
       </View>
+      <ConversasAnteriores visivel={historicoAberto} aoFechar={() => setHistoricoAberto(false)} />
     </KeyboardAvoidingView>
   );
 }

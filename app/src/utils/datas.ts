@@ -1,3 +1,5 @@
+export const UM_DIA_EM_MS = 24 * 60 * 60 * 1000;
+
 // Diz se uma data (em texto ISO) é de hoje, pelo fuso do celular.
 export function diaHoje(dataIso: string | null) {
   return !!dataIso && new Date(dataIso).toDateString() === new Date().toDateString();
@@ -9,4 +11,14 @@ export function dataLocal(momento = new Date()) {
   const mes = String(momento.getMonth() + 1).padStart(2, "0");
   const dia = String(momento.getDate()).padStart(2, "0");
   return `${ano}-${mes}-${dia}`;
+}
+
+// Transforma um dia no formato AAAA-MM-DD em um texto como "segunda-feira, 30 de novembro".
+export function diaPorExtenso(dia: string) {
+  const [ano, mes, numero] = dia.split("-").map(Number);
+  return new Date(ano, mes - 1, numero).toLocaleDateString("pt-BR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 }
