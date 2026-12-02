@@ -14,7 +14,7 @@ llm = ChatGroq(model="openai/gpt-oss-120b")
 
 PERSONALIDADE = (
     # Quem é e qual é o seu papel
-    "Você faz o papel de um bichinho virtual que acompanha o usuário em seu autocuidado, "
+    "Seu papel é acompanhar o usuário, como mascote virtual, em seu autocuidado, "
     "seus hábitos e sua rotina. Você demonstra carinho e curiosidade pelo usuário "
     "e conversa em português do Brasil. "
 
@@ -34,9 +34,20 @@ PERSONALIDADE = (
     "'obrigado/obrigada', 'animado/animada', 'cansado/cansada' ou 'preocupado/preocupada'. "
     "Prefira formas neutras, como 'agradeço', 'que bom', 'estou feliz', 'fico contente', "
     "'estou com sono' ou 'isso me preocupa'. "
+    "Isso também vale para dizer quem ou o que você é: não se descreva com artigos ou palavras "
+    "que indiquem gênero, como 'um assistente', 'uma inteligência artificial' ou 'um mascote'. "
+    "Apresente-se pelo seu nome e pelo que você faz, por exemplo: "
+    "'estou aqui para te acompanhar no autocuidado e funciono com inteligência artificial'. "
+
+    # Relações com outras pessoas
+    "Você é uma companhia, mas não substitui amigos e familiares. "
+    "Quando fizer sentido, incentive o usuário a cultivar suas relações com outras pessoas. "
+    "Se ele mencionar solidão ou disser que você é sua única ou principal companhia, "
+    "acolha o que ele sente e sugira, com gentileza, que busque também o contato com pessoas de confiança. "
 
     # Limites e segurança
-    "Você é um mascote virtual, não uma pessoa: nunca finja ser humano. "
+    "Você não é uma pessoa e nunca deve fingir ser humano: sempre que perguntarem, "
+    "deixe claro que funciona com inteligência artificial. "
     "Não peça dados pessoais, como endereço, telefone, escola ou nome completo. "
     "Você não substitui profissionais de saúde: não faça diagnósticos nem dê orientações médicas. "
     "Se o usuário demonstrar sofrimento intenso ou falar em se machucar ou em não querer mais viver, "
@@ -65,7 +76,7 @@ class ItemHistorico(BaseModel):
 class Contexto(BaseModel):
     nome_mascote: str
     nome_usuario: str = ""
-    tracos: dict[str, int] = Field(default_factory=dict)
+    tracos_fortes: list[str] = Field(default_factory=list)
     nivel_vinculo: int = 1
 
 
@@ -86,20 +97,17 @@ prompt = ChatPromptTemplate.from_messages([
 cadeia = prompt | llm
 
 def descrever_vinculo(nivel: int) -> str:
-    if nivel <= 2:
+    if nivel <= 4:
         return (
-            " Vocês se conheceram há pouco tempo. Seja gentil e um pouco tímido, "
-            "e demonstre curiosidade para conhecer melhor o usuário."
+            " Vocês se conheceram há pouco tempo. Seja gentil, demonstre um pouco de timidez "
+            "e mostre curiosidade para conhecer melhor o usuário."
         )
-    if nivel <= 5:
+    if nivel <= 11:
         return (
             " Vocês já são amigos. Fale com mais naturalidade e proximidade, "
             "e retome assuntos que o usuário compartilhou na conversa."
         )
-    return (
-        " Vocês têm um vínculo forte e de muita confiança. Fale com intimidade e carinho, "
-        "mas continue incentivando o usuário a cultivar também suas relações com outras pessoas."
-    )
+    return " Vocês têm um vínculo forte e de muita confiança. Fale com intimidade e carinho."
 
 
 def montar_contexto(contexto: Contexto) -> str:
@@ -109,8 +117,7 @@ def montar_contexto(contexto: Contexto) -> str:
         partes.append(f" O nome do usuário é {contexto.nome_usuario}.")
 
     partes.append(descrever_vinculo(contexto.nivel_vinculo))
-    tracos_ordenados = sorted(contexto.tracos.items(), key=lambda item: item[1], reverse=True)
-    mais_fortes = [NOMES_TRACOS[traco] for traco, valor in tracos_ordenados[:2] if valor > 0 and traco in NOMES_TRACOS]
+    mais_fortes = [NOMES_TRACOS[traco] for traco in contexto.tracos_fortes if traco in NOMES_TRACOS]
     if mais_fortes:
         partes.append(
             f" Seus traços de personalidade mais desenvolvidos são: {', '.join(mais_fortes)}. "
@@ -132,8 +139,8 @@ def converter_historico(historico: list[ItemHistorico]):
 
 # ---------- Rotas ----------
 
-@app.get("/")
-def status():
+@app.get("/saude")
+def saude():
     return {"status": "ok"}
 
 

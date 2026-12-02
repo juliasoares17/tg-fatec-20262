@@ -6,7 +6,7 @@ const SERVIDOR = process.env.EXPO_PUBLIC_API_URL;
 export type ContextoPet = {
   nome_mascote: string;
   nome_usuario: string;
-  tracos: Record<Traco, number>;
+  tracos_fortes: Traco[];
   nivel_vinculo: number;
 };
 

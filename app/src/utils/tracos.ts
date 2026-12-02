@@ -1,3 +1,5 @@
+import type { Traco } from "@/store/pet";
+
 const CUSTO_INICIAL = 20; // pontos necessários para completar o nível 1
 const AUMENTO_POR_NIVEL = 10; // quanto cada nível seguinte custa a mais
 
@@ -14,4 +16,12 @@ export function nivelDoTraco(pontos: number) {
   }
 
   return { nivel, progresso: restante / custo };
+}
+
+// Os dois traços com mais pontos, do mais forte para o mais fraco, ignorando os que ainda estão em zero.
+export function tracosFortes(tracos: Record<Traco, number>): Traco[] {
+  return (Object.keys(tracos) as Traco[])
+    .filter((traco) => tracos[traco] > 0)
+    .sort((a, b) => tracos[b] - tracos[a])
+    .slice(0, 2);
 }

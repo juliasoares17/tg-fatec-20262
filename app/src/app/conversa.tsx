@@ -6,7 +6,7 @@ import {
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Pressable, Text, TextInput, View, AppState } from "react-native";
-
+import { tracosFortes } from "@/utils/tracos";
 import { enviarMensagem } from "@/services/api";
 import { BalaoMensagem } from "@/components/conversa/BalaoMensagem";
 import { ConversasAnteriores } from "@/components/conversa/ConversasAnteriores";
@@ -68,7 +68,7 @@ export default function Conversa() {
       const resposta = await enviarMensagem(mensagem, historico, {
         nome_mascote: pet.nome,
         nome_usuario: pet.nomeUsuario,
-        tracos: pet.tracos,
+        tracos_fortes: tracosFortes(pet.tracos),
         nivel_vinculo: calcularNivel(pet.vinculo).nivel,
       });
       adicionarMensagem("pet", resposta);
