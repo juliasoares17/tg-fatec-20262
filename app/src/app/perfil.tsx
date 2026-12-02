@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { useMemorias } from "@/store/memorias";
 import { nivelDoTraco } from "@/utils/tracos";
 import {calcularNivel,
   idadeEmDias,
@@ -20,6 +21,15 @@ function Barra({ valor }: { valor: number }) {
 
 export default function Perfil() {
   const pet = usePet();
+  const memorias = useMemorias((estado) => estado.memorias);
+  const removerMemoria = useMemorias((estado) => estado.remover);
+  // Pede confirmação antes de apagar, para evitar exclusões por engano.
+  function confirmarRemocao(id: string) {
+    Alert.alert("Apagar memória", `${pet.nome} vai esquecer isso! Deseja continuar?`, [
+      { text: "Cancelar", style: "cancel" },
+      { text: "Apagar", style: "destructive", onPress: () => removerMemoria(id) },
+    ]);
+  }
   const { nivel, progresso } = calcularNivel(pet.vinculo);
   const aniversario = pet.criadoEm ? new Date(pet.criadoEm).toLocaleDateString("pt-BR") : "-";
 
@@ -67,8 +77,19 @@ export default function Perfil() {
 
       {/* MEMÓRIAS */}
       <View className="gap-3">
-        <Text className={`text-2xl font-bold `}>Memórias</Text>
-        <Text className={textoSecundario}>As memórias vão aparecer aqui depois das conversas.</Text>
+        <Text className="text-2xl font-bold">Memórias</Text>
+        {memorias.length === 0 ? (
+          <Text className={textoSecundario}>As memórias vão aparecer aqui depois das conversas.</Text>
+        ) : (
+          [...memorias].reverse().map((memoria) => (
+            <View key={memoria.id} className="flex-row items-center gap-3 p-3 rounded-lg bg-neutral-100">
+              <Text className="flex-1 text-black">{memoria.conteudo}</Text>
+              <Pressable onPress={() => confirmarRemocao(memoria.id)}>
+                <Text className="text-red-500">Apagar</Text>
+              </Pressable>
+            </View>
+          ))
+        )}
       </View>
 
       {/* Botão provisório para testar a evolução */}

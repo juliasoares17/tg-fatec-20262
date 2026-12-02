@@ -8,13 +8,19 @@ export type ContextoPet = {
   nome_usuario: string;
   tracos_fortes: Traco[];
   nivel_vinculo: number;
+  memorias: string[];
+};
+
+export type RespostaDoMascote = {
+  resposta: string;
+  memoria: string | null;
 };
 
 export async function enviarMensagem(
   mensagem: string,
   historico: Mensagem[],
   contexto: ContextoPet
-): Promise<string> {
+): Promise<RespostaDoMascote> {
   const resposta = await fetch(`${SERVIDOR}/conversa`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -30,5 +36,5 @@ export async function enviarMensagem(
   }
 
   const dados = await resposta.json();
-  return dados.resposta;
+  return { resposta: dados.resposta, memoria: dados.memoria ?? null };
 }

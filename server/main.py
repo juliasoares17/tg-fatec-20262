@@ -1,5 +1,6 @@
 from typing import Literal
 
+import re
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from langchain_core.messages import AIMessage, HumanMessage
@@ -45,6 +46,16 @@ PERSONALIDADE = (
     "Se ele mencionar solidão ou disser que você é sua única ou principal companhia, "
     "acolha o que ele sente e sugira, com gentileza, que busque também o contato com pessoas de confiança. "
 
+    # Memórias
+    "Ao responder, avalie também se o usuário contou algo importante e duradouro sobre si, "
+    "como gostos, hobbies, animais de estimação, planos, sonhos ou conquistas, que ainda vá ser verdade "
+    "daqui a algumas semanas. Se sim, registre uma memória: um resumo de uma frase, "
+    "na terceira pessoa, como 'Adotou uma gatinha chamada Mel.' ou 'Está aprendendo violão.'. "
+    "Não registre memória se a informação for passageira, como 'hoje estou sem energia', "
+    "se ela já estiver entre as lembranças que você tem, ou se envolver saúde, remédios, "
+    "endereço, telefone, escola, documentos ou um momento de sofrimento. "
+    "Na maioria das mensagens, nenhuma memória deve ser registrada. "
+
     # Limites e segurança
     "Você não é uma pessoa e nunca deve fingir ser humano: sempre que perguntarem, "
     "deixe claro que funciona com inteligência artificial. "
@@ -66,7 +77,7 @@ NOMES_TRACOS = {
 MAXIMO_HISTORICO = 10
 
 
-# ---------- Formato dos dados recebidos ----------
+# ---------- Formato dos dados recebidos e devolvidos ----------
 
 class ItemHistorico(BaseModel):
     autor: Literal["usuario", "pet"]
@@ -78,6 +89,7 @@ class Contexto(BaseModel):
     nome_usuario: str = ""
     tracos_fortes: list[str] = Field(default_factory=list)
     nivel_vinculo: int = 1
+    memorias: list[str] = Field(default_factory=list)
 
 
 class PedidoConversa(BaseModel):
@@ -85,6 +97,12 @@ class PedidoConversa(BaseModel):
     historico: list[ItemHistorico] = Field(default_factory=list)
     contexto: Contexto
 
+class RespostaDoMascote(BaseModel):
+    resposta: str = Field(description="O que o mascote diz ao usuário")
+    memoria: str | None = Field(
+        default=None,
+        description="Resumo de uma frase de algo importante e duradouro que o usuário contou, ou nulo",
+    )
 
 # ---------- Montagem das instruções ----------
 
@@ -94,7 +112,8 @@ prompt = ChatPromptTemplate.from_messages([
     ("human", "{mensagem}"),
 ])
 
-cadeia = prompt | llm
+cadeia_estruturada = prompt | llm.with_structured_output(RespostaDoMascote)
+cadeia_texto = prompt | llm
 
 def descrever_vinculo(nivel: int) -> str:
     if nivel <= 4:
@@ -121,7 +140,14 @@ def montar_contexto(contexto: Contexto) -> str:
     if mais_fortes:
         partes.append(
             f" Seus traços de personalidade mais desenvolvidos são: {', '.join(mais_fortes)}. "
-            "Deixe que eles influenciem levemente o seu jeito de conversar."
+            "Deixe que eles influenciem um pouco o seu jeito de conversar."
+        )
+
+    if contexto.memorias:
+        lembrancas = "\n".join(f"- {memoria}" for memoria in contexto.memorias)
+        partes.append(
+            f" O que você lembra sobre o usuário:\n{lembrancas}\n"
+            "Use essas lembranças com naturalidade, só quando fizerem sentido na conversa."
         )
 
     return "".join(partes)
@@ -136,6 +162,17 @@ def converter_historico(historico: list[ItemHistorico]):
             mensagens.append(AIMessage(content=item.texto))
     return mensagens
 
+# Formatos de telefone, e-mail e CPF, que nunca podem virar memória.
+PADROES_SENSIVEIS = re.compile(
+    r"\d{4,5}[-\s]?\d{4}"
+    r"|[\w.+-]+@[\w-]+\.[\w.]+"
+    r"|\d{3}\.?\d{3}\.?\d{3}-?\d{2}"
+)
+
+def filtrar_memoria(memoria: str | None) -> str | None:
+    if memoria and PADROES_SENSIVEIS.search(memoria):
+        return None
+    return memoria
 
 # ---------- Rotas ----------
 
@@ -146,9 +183,18 @@ def saude():
 
 @app.post("/conversa")
 def conversa(pedido: PedidoConversa):
-    resposta = cadeia.invoke({
+    entrada = {
         "contexto": montar_contexto(pedido.contexto),
         "historico": converter_historico(pedido.historico),
         "mensagem": pedido.mensagem,
-    })
-    return {"resposta": resposta.content}
+    }
+    try:
+        resultado = cadeia_estruturada.invoke(entrada)
+    except Exception as erro:
+        print(f"A resposta estruturada falhou: {type(erro).__name__}")
+        resultado = None
+    # Se o modelo responder fora do formato, a conversa continua com uma resposta simples, sem memória.
+    if resultado is None:
+        resposta = cadeia_texto.invoke(entrada)
+        return {"resposta": resposta.content, "memoria": None}
+    return {"resposta": resultado.resposta, "memoria": filtrar_memoria(resultado.memoria)}

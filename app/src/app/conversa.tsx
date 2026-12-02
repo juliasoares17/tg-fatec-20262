@@ -11,11 +11,13 @@ import { enviarMensagem } from "@/services/api";
 import { BalaoMensagem } from "@/components/conversa/BalaoMensagem";
 import { ConversasAnteriores } from "@/components/conversa/ConversasAnteriores";
 import { diaDaMensagem, useConversa } from "@/store/conversa";
+import { memoriasParaEnviar, useMemorias } from "@/store/memorias";
 import { dataLocal } from "@/utils/datas";
 import { calcularNivel, usePet } from "@/store/pet";
 
 const texto = "text-neutral-900 dark:text-neutral-100";
 const textoSecundario = "text-neutral-500 dark:text-neutral-400";
+const [memoriaNova, setMemoriaNova] = useState<string | null>(null);
 
 export default function Conversa() {
   const mensagens = useConversa((estado) => estado.mensagens);
@@ -58,6 +60,7 @@ export default function Conversa() {
 
     setEntrada("");
     setErro("");
+    setMemoriaNova(null);
 
     // As 10 mensagens mais recentes, de qualquer dia, para o mascote não perder o fio da conversa.
     const historico = useConversa.getState().mensagens.slice(-10);
@@ -65,17 +68,22 @@ export default function Conversa() {
     setCarregando(true);
 
     try {
-      const resposta = await enviarMensagem(mensagem, historico, {
+      const retorno = await enviarMensagem(mensagem, historico, {
         nome_mascote: pet.nome,
         nome_usuario: pet.nomeUsuario,
         tracos_fortes: tracosFortes(pet.tracos),
         nivel_vinculo: calcularNivel(pet.vinculo).nivel,
+        memorias: memoriasParaEnviar(useMemorias.getState().memorias, mensagem),
       });
-      adicionarMensagem("pet", resposta);
+      adicionarMensagem("pet", retorno.resposta);
       pet.registrarAtividade("conversa");
-
+      // Se o servidor sugeriu uma memória, ela é salva no celular e o usuário é avisado.
+      if (retorno.memoria) {
+        useMemorias.getState().adicionar(retorno.memoria);
+        setMemoriaNova(retorno.memoria);
+      }
       Speech.stop();
-      Speech.speak(resposta, { language: "pt-BR" });
+      Speech.speak(retorno.resposta, { language: "pt-BR" });
     } catch {
       setErro("Não foi possível falar com o servidor. Tente de novo em instantes.");
     } finally {
@@ -130,7 +138,11 @@ export default function Conversa() {
         }
         renderItem={({ item }) => <BalaoMensagem mensagem={item} />}
       />
-
+      {memoriaNova && (
+        <Text className={`px-4 pb-1 ${textoSecundario}`}>
+          📝 {pet.nome} guardou uma memória: "{memoriaNova}"
+        </Text>
+      )}
       {carregando && <Text className={`px-4 pb-1 ${textoSecundario}`}>{pet.nome} está pensando...</Text>}
       {erro ? <Text className="px-4 pb-1 text-red-500">{erro}</Text> : null}
 
