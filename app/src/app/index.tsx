@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { Aterramento } from "@/components/inicio/Aterramento";
+import { JogoMemoria } from "@/components/inicio/JogoMemoria";
 import { botaoPrincipal, cartao, texto, textoSecundario } from "@/constants/estilos";
 import { curiosidadeDoDia } from "@/data/curiosidades";
 import { useInicio } from "@/store/inicio";
@@ -19,7 +20,7 @@ function expressaoDoPet(ultimaAtividadeEm: string, nivel: number) {
 
   if (hora >= 22 || hora < 6) return { emoji: "😴", frase: "está com sono" };
   if (minutosDesdeAtividade < 10) return { emoji: "😄", frase: "está feliz com você" };
-  if (nivel >= 3) return { emoji: "🥰", frase: "adora a sua companhia" };
+  if (nivel >= 5) return { emoji: "🥰", frase: "adora a sua companhia" };
   return { emoji: "🙂", frase: "está em paz" };
 }
 
@@ -30,7 +31,7 @@ export default function Inicio() {
 
   const [novaMeta, setNovaMeta] = useState("");
   const [aterramentoAberto, setAterramentoAberto] = useState(false);
-
+  const [jogoAberto, setJogoAberto] = useState(false);
   const { nivel } = calcularNivel(pet.vinculo);
   const expressao = expressaoDoPet(pet.ultimaAtividadeEm, nivel);
 
@@ -83,11 +84,10 @@ export default function Inicio() {
             <Text className="text-3xl">🌈</Text>
             <Text className={`text-center ${texto}`}>Aterramento</Text>
           </Pressable>
-          <View className={`${cartao} flex-1 items-center opacity-50`}>
+          <Pressable onPress={() => setJogoAberto(true)} className={`${cartao} flex-1 items-center`}>
             <Text className="text-3xl">🧠</Text>
             <Text className={`text-center ${texto}`}>Memória</Text>
-            <Text className={`text-xs ${textoSecundario}`}>Em breve</Text>
-          </View>
+          </Pressable>
         </View>
 
         {/* METAS */}
@@ -142,6 +142,10 @@ export default function Inicio() {
 
       <Modal visible={aterramentoAberto} animationType="slide" onRequestClose={() => setAterramentoAberto(false)}>
         <Aterramento onFechar={() => setAterramentoAberto(false)} />
+      </Modal>
+
+      <Modal visible={jogoAberto} animationType="slide" onRequestClose={() => setJogoAberto(false)}>
+        <JogoMemoria onFechar={() => setJogoAberto(false)} />
       </Modal>
     </>
   );
