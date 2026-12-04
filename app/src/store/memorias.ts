@@ -2,6 +2,7 @@ import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { palavrasDe } from "@/utils/textos";
 
 const MAXIMO_MEMORIAS_ENVIADAS = 20;
 const MEMORIAS_RECENTES = 15;
@@ -56,8 +57,7 @@ export const useMemorias = create<EstadoMemorias>()(
 
 // Transforma um texto no conjunto das raízes de suas palavras: minúsculas, sem acentos e com 4 letras.
 function raizesDe(texto: string) {
-  const semAcentos = texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const palavras = semAcentos.match(/[a-z0-9]+/g) ?? [];
+  const palavras = palavrasDe(texto);
   return new Set(
     palavras
       .filter((palavra) => palavra.length >= 3 && !PALAVRAS_IGNORADAS.has(palavra))

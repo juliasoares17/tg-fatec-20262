@@ -29,6 +29,8 @@ export default function Conversa() {
   const [ouvindo, setOuvindo] = useState(false);
   const [erro, setErro] = useState("");
   const lista = useRef<FlatList>(null);
+  // Indica se foi esta tela que ligou o microfone, para ignorar o que for dito em outras telas.
+  const escutandoAqui = useRef(false);
   const [historicoAberto, setHistoricoAberto] = useState(false);
   // Dia em que o usuário abriu a conversa; a tela mostra as mensagens a partir dele.
   const [diaDaConversa, setDiaDaConversa] = useState(dataLocal);
@@ -93,10 +95,21 @@ export default function Conversa() {
 
   // ---------- Reconhecimento de voz ----------
 
-  useSpeechRecognitionEvent("start", () => setOuvindo(true));
-  useSpeechRecognitionEvent("end", () => setOuvindo(false));
-  useSpeechRecognitionEvent("error", () => setOuvindo(false));
+  useSpeechRecognitionEvent("start", () => {
+    if (escutandoAqui.current) setOuvindo(true);
+  });
+  useSpeechRecognitionEvent("end", () => {
+    if (!escutandoAqui.current) return;
+    escutandoAqui.current = false;
+    setOuvindo(false);
+  });
+  useSpeechRecognitionEvent("error", () => {
+    if (!escutandoAqui.current) return;
+    escutandoAqui.current = false;
+    setOuvindo(false);
+  });
   useSpeechRecognitionEvent("result", (evento) => {
+    if (!escutandoAqui.current) return;
     const transcricao = evento.results[0]?.transcript ?? "";
     setEntrada(transcricao);
     if (evento.isFinal) {
@@ -117,6 +130,7 @@ export default function Conversa() {
     }
 
     Speech.stop(); // para o pet não "ouvir a si mesmo"
+    escutandoAqui.current = true;
     ExpoSpeechRecognitionModule.start({ lang: "pt-BR", interimResults: true });
   }
 

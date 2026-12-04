@@ -3,6 +3,8 @@ import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 
 import { Respiracao } from "@/components/autocuidado/Respiracao";
 import { TimerFoco } from "@/components/autocuidado/TimerFoco";
+import { Afirmacoes } from "@/components/autocuidado/Afirmacoes";
+import { Reflexoes } from "@/components/autocuidado/Reflexoes";
 import { cartao, texto, textoSecundario } from "@/constants/estilos";
 
 type IdAtividade = "timer" | "respiracao" | "reflexoes" | "afirmacoes";
@@ -10,8 +12,8 @@ type IdAtividade = "timer" | "respiracao" | "reflexoes" | "afirmacoes";
 const ATIVIDADES: { id: IdAtividade; emoji: string; titulo: string; descricao: string; emBreve?: boolean }[] = [
   { id: "timer", emoji: "⏱️", titulo: "Timer de foco", descricao: "Concentre-se por alguns minutos." },
   { id: "respiracao", emoji: "🌬️", titulo: "Respiração", descricao: "Três exercícios para acalmar a mente." },
-  { id: "reflexoes", emoji: "📝", titulo: "Reflexões", descricao: "Escreva o que está pensando.", emBreve: true },
-  { id: "afirmacoes", emoji: "🗣️", titulo: "Afirmações", descricao: "Repita frases positivas em voz alta.", emBreve: true },
+  { id: "reflexoes", emoji: "📝", titulo: "Reflexões", descricao: "Escreva o que está pensando." },
+  { id: "afirmacoes", emoji: "🗣️", titulo: "Afirmações", descricao: "Repita frases positivas em voz alta." },
 ];
 
 export default function Autocuidado() {
@@ -44,6 +46,14 @@ export default function Autocuidado() {
 
       <Modal visible={aberta === "respiracao"} animationType="slide" onRequestClose={fechar}>
         <Respiracao onFechar={fechar} />
+      </Modal>
+
+      <Modal visible={aberta === "reflexoes"} animationType="slide" onRequestClose={fechar}>
+        <Reflexoes onFechar={fechar} />
+      </Modal>
+
+      <Modal visible={aberta === "afirmacoes"} animationType="slide" onRequestClose={fechar}>
+        <Afirmacoes onFechar={fechar} />
       </Modal>
     </>
   );
