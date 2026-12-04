@@ -22,3 +22,11 @@ export function diaPorExtenso(dia: string) {
     month: "long",
   });
 }
+
+// Cumprimento de acordo com o horário: "Bom dia!", "Boa tarde!" ou "Boa noite!".
+export function cumprimentoDoHorario(momento = new Date()) {
+  const hora = momento.getHours();
+  if (hora >= 5 && hora < 12) return "Bom dia!";
+  if (hora >= 12 && hora < 18) return "Boa tarde!";
+  return "Boa noite!";
+}

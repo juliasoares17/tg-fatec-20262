@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 
 import { Respiracao } from "@/components/autocuidado/Respiracao";
@@ -6,23 +7,39 @@ import { TimerFoco } from "@/components/autocuidado/TimerFoco";
 import { Afirmacoes } from "@/components/autocuidado/Afirmacoes";
 import { Reflexoes } from "@/components/autocuidado/Reflexoes";
 import { cartao, texto, textoSecundario } from "@/constants/estilos";
+import { type AtividadeDeAutocuidado, useAtividades } from "@/store/atividades";
+import { cumprimentoDoHorario } from "@/utils/datas";
 
-type IdAtividade = "timer" | "respiracao" | "reflexoes" | "afirmacoes";
+type IdAtividade = AtividadeDeAutocuidado;
 
 const ATIVIDADES: { id: IdAtividade; emoji: string; titulo: string; descricao: string; emBreve?: boolean }[] = [
-  { id: "timer", emoji: "⏱️", titulo: "Timer de foco", descricao: "Concentre-se por alguns minutos." },
+  { id: "foco", emoji: "⏱️", titulo: "Timer de foco", descricao: "Concentre-se por alguns minutos." },
   { id: "respiracao", emoji: "🌬️", titulo: "Respiração", descricao: "Três exercícios para acalmar a mente." },
-  { id: "reflexoes", emoji: "📝", titulo: "Reflexões", descricao: "Escreva o que está pensando." },
-  { id: "afirmacoes", emoji: "🗣️", titulo: "Afirmações", descricao: "Repita frases positivas em voz alta." },
+  { id: "reflexao", emoji: "📝", titulo: "Reflexões", descricao: "Escreva o que está pensando." },
+  { id: "afirmacao", emoji: "🗣️", titulo: "Afirmações", descricao: "Repita frases positivas em voz alta." },
 ];
 
 export default function Autocuidado() {
   const [aberta, setAberta] = useState<IdAtividade | null>(null);
   const fechar = () => setAberta(null);
+  // O momento usado na sugestão, atualizado sempre que o usuário volta para a aba.
+  const [momento, setMomento] = useState(() => new Date());
+  useFocusEffect(
+    useCallback(() => {
+      setMomento(new Date());
+    }, [])
+  );
+  // A tela acompanha o histórico e recalcula a sugestão a cada atividade concluída.
+  useAtividades((estado) => estado.registros);
+  const sugestao = useAtividades.getState().sugerirAtividade(momento);
 
   return (
     <>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
+        <Pressable onPress={() => setAberta(sugestao.atividade)} className="rounded-2xl p-4 bg-emerald-100 gap-1">
+          <Text className="font-bold text-emerald-800">{cumprimentoDoHorario(momento)}</Text>
+          <Text className="text-emerald-900">{sugestao.mensagem}</Text>
+        </Pressable>
         {ATIVIDADES.map((atividade) => (
           <Pressable
             key={atividade.id}
@@ -40,7 +57,7 @@ export default function Autocuidado() {
         ))}
       </ScrollView>
 
-      <Modal visible={aberta === "timer"} animationType="slide" onRequestClose={fechar}>
+      <Modal visible={aberta === "foco"} animationType="slide" onRequestClose={fechar}>
         <TimerFoco onFechar={fechar} />
       </Modal>
 
@@ -48,11 +65,11 @@ export default function Autocuidado() {
         <Respiracao onFechar={fechar} />
       </Modal>
 
-      <Modal visible={aberta === "reflexoes"} animationType="slide" onRequestClose={fechar}>
+      <Modal visible={aberta === "reflexao"} animationType="slide" onRequestClose={fechar}>
         <Reflexoes onFechar={fechar} />
       </Modal>
 
-      <Modal visible={aberta === "afirmacoes"} animationType="slide" onRequestClose={fechar}>
+      <Modal visible={aberta === "afirmacao"} animationType="slide" onRequestClose={fechar}>
         <Afirmacoes onFechar={fechar} />
       </Modal>
     </>
