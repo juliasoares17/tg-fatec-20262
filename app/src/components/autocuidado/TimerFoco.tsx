@@ -1,12 +1,15 @@
 import * as Haptics from "expo-haptics";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { AppState, Pressable, Text, View } from "react-native";
 
 import { botaoPrincipal, opcao, texto, textoSecundario } from "@/constants/estilos";
+import { useFoco } from "@/store/foco";
 import { usePet } from "@/store/pet";
 import { TelaAtividade } from "./TelaAtividade";
 
-const DURACOES = [1, 15, 30, 60]; // em minutos
+const DURACOES = [5, 15, 25]; // em minutos, como define o RF04
+const ID_TELA_ACESA = "timer-de-foco";
 
 function formatar(segundos: number) {
   const minutos = Math.floor(segundos / 60);
@@ -15,55 +18,85 @@ function formatar(segundos: number) {
 }
 
 export function TimerFoco({ onFechar }: { onFechar: () => void }) {
+  const nomePet = usePet((estado) => estado.nome);
+  const sessao = useFoco((estado) => estado.sessaoAtual);
+  const iniciarSessao = useFoco((estado) => estado.iniciar);
+  const concluirSessao = useFoco((estado) => estado.concluir);
+  const cancelarSessao = useFoco((estado) => estado.cancelar);
+
   const [minutos, setMinutos] = useState(25);
   const [restante, setRestante] = useState(25 * 60);
-  const [terminaEm, setTerminaEm] = useState<number | null>(null);
-  const [concluido, setConcluido] = useState(false);
 
-  const rodando = terminaEm !== null;
+  // Indica se uma sessão foi iniciada desde que a tela foi aberta, para mostrar o resultado dela.
+  const [iniciouAqui, setIniciouAqui] = useState(false);
 
+  const emAndamento = sessao?.status === "em andamento";
+  const concluida = iniciouAqui && sessao?.status === "concluida";
+  const cancelada = iniciouAqui && sessao?.status === "cancelada";
+
+  // Enquanto a sessão está em andamento, atualiza o tempo restante e conclui quando ele chega a zero.
   useEffect(() => {
-    if (!terminaEm) return;
+    if (!sessao || sessao.status !== "em andamento") return;
+    const fim = new Date(sessao.terminaEm).getTime();
 
     const relogio = setInterval(() => {
-      const segundos = Math.max(0, Math.round((terminaEm - Date.now()) / 1000));
+      const segundos = Math.max(0, Math.round((fim - Date.now()) / 1000));
       setRestante(segundos);
 
       if (segundos === 0) {
-        setTerminaEm(null);
-        setConcluido(true);
-        usePet.getState().registrarAtividade("foco");
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        clearInterval(relogio);
+        if (concluirSessao()) {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        }
       }
     }, 250);
 
     return () => clearInterval(relogio);
-  }, [terminaEm]);
+  }, [sessao, concluirSessao]);
+
+  // Mantém a tela acesa enquanto a sessão está em andamento, para ela não apagar sozinha.
+  useEffect(() => {
+    if (!emAndamento) return;
+    activateKeepAwakeAsync(ID_TELA_ACESA);
+    return () => {
+      deactivateKeepAwake(ID_TELA_ACESA);
+    };
+  }, [emAndamento]);
+
+  // Sair do aplicativo, minimizando-o ou trocando de app, cancela a sessão.
+  useEffect(() => {
+    const assinatura = AppState.addEventListener("change", (situacao) => {
+      if (situacao === "background") cancelarSessao();
+    });
+    return () => assinatura.remove();
+  }, [cancelarSessao]);
 
   function escolherDuracao(novosMinutos: number) {
-    if (rodando) return;
+    if (emAndamento) return;
     setMinutos(novosMinutos);
     setRestante(novosMinutos * 60);
-    setConcluido(false);
+    setIniciouAqui(false);
   }
 
   function iniciar() {
-    setConcluido(false);
-    setTerminaEm(Date.now() + restante * 1000);
-  }
-
-  function pausar() {
-    setTerminaEm(null);
-  }
-
-  function reiniciar() {
-    setTerminaEm(null);
+    iniciarSessao(minutos);
     setRestante(minutos * 60);
-    setConcluido(false);
+    setIniciouAqui(true);
+  }
+
+  function interromper() {
+    cancelarSessao();
+    setRestante(minutos * 60);
+  }
+
+  // Fechar a tela durante uma sessão também a cancela.
+  function fechar() {
+    cancelarSessao();
+    onFechar();
   }
 
   return (
-    <TelaAtividade titulo="Timer de foco" onFechar={onFechar}>
+    <TelaAtividade titulo="Timer de foco" onFechar={fechar}>
       <View className="flex-row gap-2 justify-center mb-10">
         {DURACOES.map((duracao) => {
           const selecionada = minutos === duracao;
@@ -71,7 +104,10 @@ export function TimerFoco({ onFechar }: { onFechar: () => void }) {
             <Pressable
               key={duracao}
               onPress={() => escolherDuracao(duracao)}
-              className={`${opcao} ${selecionada ? "bg-emerald-500 border-emerald-500" : "border-neutral-400"}`}
+              disabled={emAndamento}
+              className={`${opcao} ${selecionada ? "bg-emerald-500 border-emerald-500" : "border-neutral-400"} ${
+                emAndamento && !selecionada ? "opacity-40" : ""
+              }`}
             >
               <Text className={selecionada ? "text-white font-bold" : texto}>{duracao} min</Text>
             </Pressable>
@@ -81,19 +117,32 @@ export function TimerFoco({ onFechar }: { onFechar: () => void }) {
 
       <Text className={`text-7xl font-bold text-center ${texto}`}>{formatar(restante)}</Text>
 
-      {concluido && (
+      {concluida && (
         <Text className={`text-center mt-4 ${textoSecundario}`}>
-          Foco concluído! Seu bichinho está feliz com você.
+          Foco concluído! {nomePet} está feliz com você.
+        </Text>
+      )}
+      {cancelada && (
+        <Text className={`text-center mt-4 ${textoSecundario}`}>
+          A sessão foi interrompida. Tudo bem, você pode começar outra quando quiser.
+        </Text>
+      )}
+      {emAndamento && (
+        <Text className={`text-center mt-4 ${textoSecundario}`}>
+          Fique no app até o fim para concluir a sessão.
         </Text>
       )}
 
-      <View className="flex-row gap-3 justify-center mt-10">
-        <Pressable onPress={rodando ? pausar : iniciar} className={botaoPrincipal}>
-          <Text className="text-white font-bold">{rodando ? "Pausar" : "Iniciar"}</Text>
-        </Pressable>
-        <Pressable onPress={reiniciar} className="rounded-full px-6 py-3 border border-neutral-400">
-          <Text className={texto}>Reiniciar</Text>
-        </Pressable>
+      <View className="flex-row justify-center mt-10">
+        {emAndamento ? (
+          <Pressable onPress={interromper} className="rounded-full px-6 py-3 border border-neutral-400">
+            <Text className={texto}>Interromper</Text>
+          </Pressable>
+        ) : (
+          <Pressable onPress={iniciar} className={botaoPrincipal}>
+            <Text className="text-white font-bold">Iniciar</Text>
+          </Pressable>
+        )}
       </View>
     </TelaAtividade>
   );
