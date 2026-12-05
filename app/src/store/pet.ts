@@ -2,6 +2,8 @@ import Storage from "expo-sqlite/kv-store";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { useAtividades } from "@/store/atividades";
+import { COR_PADRAO, type IdCor } from "@/constants/coresPet";
+import { VOZ_PADRAO, type IdVoz } from "@/services/voz";
 
 export type Traco = "curiosidade" | "determinacao" | "confianca" | "gentileza" | "sabedoria";
 export type Atividade =
@@ -44,6 +46,7 @@ export const RECOMPENSAS: Record<Atividade, Recompensa> = {
 
 const PONTOS_POR_NIVEL = 50;
 
+type EscolhasIniciais = { nome: string; nomeUsuario: string; cor: IdCor; voz: IdVoz };
 type EstadoPet = {
   nome: string;
   nomeUsuario: string;
@@ -52,6 +55,10 @@ type EstadoPet = {
   diamantes: number;
   ultimaAtividadeEm: string;
   tracos: Record<Traco, number>;
+  cor: IdCor;
+  voz: IdVoz;
+  configuracaoConcluida: boolean;
+  concluirConfiguracao: (escolhas: EscolhasIniciais) => void;
   setNome: (nome: string) => void;
   setNomeUsuario: (nomeUsuario: string) => void;
   registrarAtividade: (atividade: Atividade) => void;
@@ -63,6 +70,9 @@ export const usePet = create<EstadoPet>()(
     (set, get) => ({
       nome: "Pipoca",
       nomeUsuario: "",
+      cor: COR_PADRAO,
+      voz: VOZ_PADRAO,
+      configuracaoConcluida: false,
       criadoEm: "",
       ultimaAtividadeEm: "",
       vinculo: 0,
@@ -71,7 +81,8 @@ export const usePet = create<EstadoPet>()(
 
       setNome: (nome) => set({ nome }),
       setNomeUsuario: (nomeUsuario) => set({ nomeUsuario }),
-
+      // Salva as escolhas do processo inicial e marca que ele não precisa aparecer de novo.
+      concluirConfiguracao: (escolhas) => set({ ...escolhas, configuracaoConcluida: true }),
       registrarAtividade: (atividade) => {
         const agora = new Date();
         const { ultimaAtividadeEm } = get();

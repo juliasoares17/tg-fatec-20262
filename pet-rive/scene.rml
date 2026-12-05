@@ -1,0 +1,438 @@
+<Rive version="1" kind="fragment">
+    <Artboard defaultStateMachineId="0:4" styleId="0:3" viewModelId="0:40" viewModelInstanceId="0:45" width="500" height="500" name="Pet" id="0:2">
+        <LayoutComponentStyle name="Pet Style" id="0:3"/>
+
+        <Node x="250" y="430" name="Pet" id="0:100">
+
+            <!-- ROSTO (declarado primeiro = desenhado por cima) -->
+            <Node x="0" y="-161" name="OlhosAbertos" id="0:101">
+                <Shape x="-45" y="-6" name="BrilhoE">
+                    <Ellipse width="10" height="10" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="C"/></Fill>
+                </Shape>
+                <Shape x="57" y="-6" name="BrilhoD">
+                    <Ellipse width="10" height="10" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="C"/></Fill>
+                </Shape>
+                <Shape x="-51" y="0" name="OlhoE">
+                    <Ellipse width="28" height="28" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF2B2B2B" name="C"/></Fill>
+                </Shape>
+                <Shape x="51" y="0" name="OlhoD">
+                    <Ellipse width="28" height="28" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF2B2B2B" name="C"/></Fill>
+                </Shape>
+            </Node>
+
+            <Node x="0" y="-161" opacity="0" name="OlhosFechados" id="0:102">
+                <Shape x="-51" y="0" name="FechadoE">
+                    <Rectangle width="32" height="7" cornerRadiusTL="3.5" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF2B2B2B" name="C"/></Fill>
+                </Shape>
+                <Shape x="51" y="0" name="FechadoD">
+                    <Rectangle width="32" height="7" cornerRadiusTL="3.5" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF2B2B2B" name="C"/></Fill>
+                </Shape>
+            </Node>
+
+            <Node x="0" y="-158" opacity="0" name="OlhosArco" id="0:103">
+                <Shape x="-51" y="0" name="ArcoE">
+                    <PointsPath isClosed="false" name="Path">
+                        <StraightVertex x="-15" y="6"/>
+                        <CubicMirroredVertex x="0" y="-8" rotation="0" distance="9"/>
+                        <StraightVertex x="15" y="6"/>
+                    </PointsPath>
+                    <Stroke thickness="7" cap="round" join="round" name="Stroke"><SolidColor colorValue="FF2B2B2B" name="C"/></Stroke>
+                </Shape>
+                <Shape x="51" y="0" name="ArcoD">
+                    <PointsPath isClosed="false" name="Path">
+                        <StraightVertex x="-15" y="6"/>
+                        <CubicMirroredVertex x="0" y="-8" rotation="0" distance="9"/>
+                        <StraightVertex x="15" y="6"/>
+                    </PointsPath>
+                    <Stroke thickness="7" cap="round" join="round" name="Stroke"><SolidColor colorValue="FF2B2B2B" name="C"/></Stroke>
+                </Shape>
+            </Node>
+
+            <Shape x="0" y="-124" name="BocaSorriso" id="0:104">
+                <PointsPath isClosed="false" name="Path">
+                    <StraightVertex x="-20" y="0"/>
+                    <CubicMirroredVertex x="0" y="13" rotation="0" distance="11"/>
+                    <StraightVertex x="20" y="0"/>
+                </PointsPath>
+                <Stroke thickness="7" cap="round" join="round" name="Stroke"><SolidColor colorValue="FF2B2B2B" name="C"/></Stroke>
+            </Shape>
+
+            <Shape x="0" y="-114" opacity="0" name="BocaO" id="0:105">
+                <Ellipse width="20" height="22" name="Path"/>
+                <Stroke thickness="6" name="Stroke"><SolidColor colorValue="FF2B2B2B" name="C"/></Stroke>
+            </Shape>
+
+            <Shape x="0" y="-126" opacity="0" name="BocaAberta" id="0:106">
+                <PointsPath isClosed="true" isClockwise="true" name="Path">
+                    <StraightVertex x="-26" y="0"/>
+                    <StraightVertex x="26" y="0"/>
+                    <CubicMirroredVertex x="0" y="28" rotation="3.1415927" distance="17"/>
+                </PointsPath>
+                <Fill name="Fill"><SolidColor colorValue="FF2B2B2B" name="C"/></Fill>
+            </Shape>
+
+            <Shape x="-91" y="-116" name="BochechaE" id="0:107">
+                <Ellipse width="46" height="28" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFF7A8B8" name="C">
+                    <DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/>
+                </SolidColor></Fill>
+            </Shape>
+            <Shape x="91" y="-116" name="BochechaD" id="0:108">
+                <Ellipse width="46" height="28" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFF7A8B8" name="C">
+                    <DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/>
+                </SolidColor></Fill>
+            </Shape>
+
+            <!-- CORPO -->
+            <Shape x="0" y="-150" name="Corpo">
+                <Ellipse width="330" height="276" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF9FE2BF" name="C">
+                    <DataBindContext sourcePathIds="0:40-0:41" propertyKey="37"/>
+                </SolidColor></Fill>
+            </Shape>
+
+            <!-- ANTENAS (atrás do corpo) -->
+            <Node name="PontasBolinha" id="0:110">
+                <Shape x="-57" y="-352" name="BolinhaE">
+                    <Ellipse width="34" height="34" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF7FCFA6" name="C">
+                        <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                    </SolidColor></Fill>
+                </Shape>
+                <Shape x="57" y="-352" name="BolinhaD">
+                    <Ellipse width="34" height="34" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF7FCFA6" name="C">
+                        <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                    </SolidColor></Fill>
+                </Shape>
+            </Node>
+
+            <Node opacity="0" name="PontasCoracao" id="0:111">
+                <Shape x="-57" y="-354" name="CoracaoE">
+                    <Ellipse x="-9" y="-5" width="24" height="24" name="LoboE"/>
+                    <Ellipse x="9" y="-5" width="24" height="24" name="LoboD"/>
+                    <Rectangle x="0" y="5" rotation="0.7853982" width="24" height="24" name="Ponta"/>
+                    <Fill name="Fill"><SolidColor colorValue="FFF58BA6" name="C"/></Fill>
+                </Shape>
+                <Shape x="57" y="-354" name="CoracaoD">
+                    <Ellipse x="-9" y="-5" width="24" height="24" name="LoboE"/>
+                    <Ellipse x="9" y="-5" width="24" height="24" name="LoboD"/>
+                    <Rectangle x="0" y="5" rotation="0.7853982" width="24" height="24" name="Ponta"/>
+                    <Fill name="Fill"><SolidColor colorValue="FFF58BA6" name="C"/></Fill>
+                </Shape>
+            </Node>
+
+            <Node name="AntenasNormal" id="0:109">
+                <Shape name="HasteE">
+                    <PointsPath isClosed="false" name="Path">
+                        <StraightVertex x="-34" y="-281"/>
+                        <StraightVertex x="-57" y="-350"/>
+                    </PointsPath>
+                    <Stroke thickness="9" cap="round" name="Stroke"><SolidColor colorValue="FF7FCFA6" name="C">
+                        <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                    </SolidColor></Stroke>
+                </Shape>
+                <Shape name="HasteD">
+                    <PointsPath isClosed="false" name="Path">
+                        <StraightVertex x="34" y="-281"/>
+                        <StraightVertex x="57" y="-350"/>
+                    </PointsPath>
+                    <Stroke thickness="9" cap="round" name="Stroke"><SolidColor colorValue="FF7FCFA6" name="C">
+                        <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                    </SolidColor></Stroke>
+                </Shape>
+            </Node>
+
+            <Node opacity="0" name="AntenasFeliz" id="0:112">
+                <Shape x="-46" y="-366" name="PontaFelizE">
+                    <Ellipse width="40" height="40" name="Path"/>
+                    <Stroke thickness="5" name="Stroke"><SolidColor colorValue="FF7FCFA6" name="C">
+                        <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                    </SolidColor></Stroke>
+                    <Fill name="Fill"><SolidColor colorValue="FFFFE58F" name="C"/></Fill>
+                </Shape>
+                <Shape x="46" y="-366" name="PontaFelizD">
+                    <Ellipse width="40" height="40" name="Path"/>
+                    <Stroke thickness="5" name="Stroke"><SolidColor colorValue="FF7FCFA6" name="C">
+                        <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                    </SolidColor></Stroke>
+                    <Fill name="Fill"><SolidColor colorValue="FFFFE58F" name="C"/></Fill>
+                </Shape>
+                <Shape name="HasteFelizE">
+                    <PointsPath isClosed="false" name="Path">
+                        <StraightVertex x="-34" y="-281"/>
+                        <StraightVertex x="-45" y="-346"/>
+                    </PointsPath>
+                    <Stroke thickness="9" cap="round" name="Stroke"><SolidColor colorValue="FF7FCFA6" name="C">
+                        <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                    </SolidColor></Stroke>
+                </Shape>
+                <Shape name="HasteFelizD">
+                    <PointsPath isClosed="false" name="Path">
+                        <StraightVertex x="34" y="-281"/>
+                        <StraightVertex x="45" y="-346"/>
+                    </PointsPath>
+                    <Stroke thickness="9" cap="round" name="Stroke"><SolidColor colorValue="FF7FCFA6" name="C">
+                        <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                    </SolidColor></Stroke>
+                </Shape>
+            </Node>
+
+            <Node opacity="0" name="AntenasSono" id="0:113">
+                <Shape x="-108" y="-290" name="PontaSonoE">
+                    <Ellipse width="34" height="34" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF7FCFA6" name="C">
+                        <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                    </SolidColor></Fill>
+                </Shape>
+                <Shape x="108" y="-290" name="PontaSonoD">
+                    <Ellipse width="34" height="34" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF7FCFA6" name="C">
+                        <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                    </SolidColor></Fill>
+                </Shape>
+                <Shape name="HasteSonoE">
+                    <PointsPath isClosed="false" name="Path">
+                        <StraightVertex x="-34" y="-281"/>
+                        <CubicMirroredVertex x="-76" y="-328" rotation="2.85" distance="22"/>
+                        <StraightVertex x="-106" y="-296"/>
+                    </PointsPath>
+                    <Stroke thickness="9" cap="round" join="round" name="Stroke"><SolidColor colorValue="FF7FCFA6" name="C">
+                        <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                    </SolidColor></Stroke>
+                </Shape>
+                <Shape name="HasteSonoD">
+                    <PointsPath isClosed="false" name="Path">
+                        <StraightVertex x="34" y="-281"/>
+                        <CubicMirroredVertex x="76" y="-328" rotation="0.29" distance="22"/>
+                        <StraightVertex x="106" y="-296"/>
+                    </PointsPath>
+                    <Stroke thickness="9" cap="round" join="round" name="Stroke"><SolidColor colorValue="FF7FCFA6" name="C">
+                        <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                    </SolidColor></Stroke>
+                </Shape>
+            </Node>
+
+            <!-- PÉS -->
+            <Shape x="-57" y="-13" name="PeE">
+                <Ellipse width="74" height="34" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF7FCFA6" name="C">
+                    <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                </SolidColor></Fill>
+            </Shape>
+            <Shape x="57" y="-13" name="PeD">
+                <Ellipse width="74" height="34" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF7FCFA6" name="C">
+                    <DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/>
+                </SolidColor></Fill>
+            </Shape>
+        </Node>
+
+        <StateMachine name="Expressoes" id="0:4">
+            <StateMachineLayer name="Expressao" id="0:5">
+                <AnyState x="0" y="-150"/>
+                <ExitState x="600" y="-150"/>
+                <EntryState x="300" y="-150">
+                    <StateTransition stateToId="0:10"/>
+                </EntryState>
+                <AnimationState x="0" y="0" animationId="0:20" id="0:10">
+                    <StateTransition stateToId="0:11" duration="250">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:12" duration="250">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:13" duration="250">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="300" y="200" animationId="0:21" id="0:11">
+                    <StateTransition stateToId="0:10" duration="250">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:12" duration="250">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:13" duration="250">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="600" y="0" animationId="0:22" id="0:12">
+                    <StateTransition stateToId="0:10" duration="250">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:11" duration="250">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:13" duration="250">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="300" y="-50" animationId="0:23" id="0:13">
+                    <StateTransition stateToId="0:10" duration="250">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:11" duration="250">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:12" duration="250">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyNumber><DataBindContext sourcePathIds="0:40-0:44" propertyKey="636"/></BindablePropertyNumber></TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+            <StateMachineLayer name="Vida" id="0:6">
+                <AnyState x="0" y="-150"/>
+                <ExitState x="600" y="-150"/>
+                <EntryState x="300" y="-150">
+                    <StateTransition stateToId="0:14"/>
+                </EntryState>
+                <AnimationState x="300" y="0" animationId="0:24" id="0:14"/>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- Cada expressão: uma animação de um quadro que mostra/esconde as partes -->
+        <LinearAnimation duration="1" name="Calma" id="0:20">
+            <KeyedObject objectId="0:101"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:102"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:103"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:104"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:105"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:106"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:107"><KeyedProperty property="scaleX"><KeyFrameDouble value="1"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:108"><KeyedProperty property="scaleX"><KeyFrameDouble value="1"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:109"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:110"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:111"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:112"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:113"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation duration="1" name="Sono" id="0:21">
+            <KeyedObject objectId="0:101"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:102"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:103"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:104"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:105"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:106"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:107"><KeyedProperty property="scaleX"><KeyFrameDouble value="1"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:108"><KeyedProperty property="scaleX"><KeyFrameDouble value="1"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:109"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:110"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:111"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:112"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:113"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation duration="1" name="Feliz" id="0:22">
+            <KeyedObject objectId="0:101"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:102"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:103"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:104"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:105"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:106"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:107"><KeyedProperty property="scaleX"><KeyFrameDouble value="1"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:108"><KeyedProperty property="scaleX"><KeyFrameDouble value="1"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:109"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:110"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:111"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:112"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:113"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation duration="1" name="Carinho" id="0:23">
+            <KeyedObject objectId="0:101"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:102"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:103"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:104"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:105"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:106"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:107"><KeyedProperty property="scaleX"><KeyFrameDouble value="1.3"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1.3"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:108"><KeyedProperty property="scaleX"><KeyFrameDouble value="1.3"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1.3"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:109"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:110"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:111"><KeyedProperty property="opacity"><KeyFrameDouble value="1"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:112"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:113"><KeyedProperty property="opacity"><KeyFrameDouble value="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <!-- Vida: respiração leve e piscar, em loop, numa camada própria -->
+        <LinearAnimation loopValue="loop" duration="240" name="Vida" id="0:24">
+            <KeyedObject objectId="0:100">
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.03" frame="120" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="240" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty property="scaleX">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.99" frame="120" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="240" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:101">
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1" frame="0"/>
+                    <KeyFrameDouble value="1" frame="196" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.1" frame="202" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="208"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <ViewModel defaultInstanceId="0:45" name="Pet" id="0:40">
+        <ViewModelPropertyColor name="corCorpo" id="0:41"/>
+        <ViewModelPropertyColor name="corDetalhe" id="0:42"/>
+        <ViewModelPropertyColor name="corBochecha" id="0:43"/>
+        <ViewModelPropertyNumber name="expressao" id="0:44"/>
+        <ViewModelInstance exports="true" name="Default" id="0:45">
+            <ViewModelInstanceColor propertyValue="FF9FE2BF" viewModelPropertyId="0:41"/>
+            <ViewModelInstanceColor propertyValue="FF7FCFA6" viewModelPropertyId="0:42"/>
+            <ViewModelInstanceColor propertyValue="FFF7A8B8" viewModelPropertyId="0:43"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:44"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>
