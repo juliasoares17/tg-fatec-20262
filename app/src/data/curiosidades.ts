@@ -1,3 +1,5 @@
+import { numeroDoDia } from "@/utils/datas";
+
 export const CURIOSIDADES = [
   "Os polvos têm três corações.",
   "As bananas são consideradas bagas pela botânica, mas os morangos não.",
@@ -11,8 +13,7 @@ export const CURIOSIDADES = [
   "O mel pode durar muitos anos sem estragar, se for bem armazenado.",
 ];
 
+// Muda uma vez por dia, à meia-noite no fuso do celular (RF12).
 export function curiosidadeDoDia() {
-  const inicioDoAno = new Date(new Date().getFullYear(), 0, 0);
-  const diaDoAno = Math.floor((Date.now() - inicioDoAno.getTime()) / (1000 * 60 * 60 * 24));
-  return CURIOSIDADES[diaDoAno % CURIOSIDADES.length];
+  return CURIOSIDADES[numeroDoDia() % CURIOSIDADES.length];
 }

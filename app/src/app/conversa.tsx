@@ -17,7 +17,6 @@ import { calcularNivel, usePet } from "@/store/pet";
 
 const texto = "text-neutral-900 dark:text-neutral-100";
 const textoSecundario = "text-neutral-500 dark:text-neutral-400";
-const [memoriaNova, setMemoriaNova] = useState<string | null>(null);
 
 export default function Conversa() {
   const mensagens = useConversa((estado) => estado.mensagens);
@@ -28,6 +27,7 @@ export default function Conversa() {
   const [carregando, setCarregando] = useState(false);
   const [ouvindo, setOuvindo] = useState(false);
   const [erro, setErro] = useState("");
+  const [memoriaNova, setMemoriaNova] = useState<string | null>(null);
   const lista = useRef<FlatList>(null);
   // Indica se foi esta tela que ligou o microfone, para ignorar o que for dito em outras telas.
   const escutandoAqui = useRef(false);
@@ -39,6 +39,9 @@ export default function Conversa() {
   useFocusEffect(
     useCallback(() => {
       setDiaDaConversa(dataLocal());
+      return () => {
+        Speech.stop();
+      };
     }, [])
   );
 
@@ -46,6 +49,7 @@ export default function Conversa() {
   useEffect(() => {
     const assinatura = AppState.addEventListener("change", (situacao) => {
       if (situacao === "active") setDiaDaConversa(dataLocal());
+      if (situacao === "background") Speech.stop();
     });
     return () => assinatura.remove();
   }, []);

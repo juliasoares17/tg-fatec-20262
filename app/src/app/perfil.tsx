@@ -31,7 +31,7 @@ export default function Perfil() {
     ]);
   }
   const { nivel, progresso } = calcularNivel(pet.vinculo);
-  const aniversario = pet.criadoEm ? new Date(pet.criadoEm).toLocaleDateString("pt-BR") : "-";
+  const aniversario = pet.criadoEm ? new Date(pet.criadoEm).toLocaleDateString("pt-BR", { day: "numeric", month: "long" }): "-";
 
   return (
     <ScrollView contentContainerStyle={{ padding: 20, gap: 28 }}>
@@ -45,7 +45,7 @@ export default function Perfil() {
         <Text className={textoSecundario}>Seu nome</Text>
         <TextInput
           value={pet.nomeUsuario}
-          onChangeText={pet.setnomeUsuario}
+          onChangeText={pet.setNomeUsuario}
           placeholder="Como o pet deve te chamar?"
           placeholderTextColor="#999"
           className={campo}
@@ -57,6 +57,10 @@ export default function Perfil() {
 
         <Text className={`mt-2 font-bold text-black `}>Vínculo: nível {nivel}</Text>
         <Barra valor={progresso} />
+        {/* Provisório, para testes: mostra os pontos de vínculo */}
+        <Text className={`text-xs ${textoSecundario}`}>
+          {pet.vinculo} pontos ({pet.vinculo % 50}/50)
+        </Text>
       </View>
 
       {/* PERSONALIDADE */}
@@ -70,6 +74,9 @@ export default function Perfil() {
                 {NOMES_TRACOS[traco]} — nível {nivel}
               </Text>
               <Barra valor={progresso} />
+              <Text className={`text-xs ${textoSecundario}`}>
+                {Math.round(progresso * 100)}%
+              </Text>
             </View>
           );
         })}

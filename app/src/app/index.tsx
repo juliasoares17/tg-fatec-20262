@@ -5,6 +5,7 @@ import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from "reac
 
 import { Aterramento } from "@/components/inicio/Aterramento";
 import { JogoMemoria } from "@/components/inicio/JogoMemoria";
+import { SugestoesDeMetas } from "@/components/inicio/SugestoesDeMetas";
 import { botaoPrincipal, cartao, texto, textoSecundario } from "@/constants/estilos";
 import { curiosidadeDoDia } from "@/data/curiosidades";
 import { useInicio } from "@/store/inicio";
@@ -123,6 +124,7 @@ export default function Inicio() {
               <Text className="text-white font-bold">Adicionar</Text>
             </Pressable>
           </View>
+          <SugestoesDeMetas titulosExistentes={metas.map((meta) => meta.titulo)} onEscolher={adicionarMeta} />
           <Text className={`text-xs ${textoSecundario}`}>Toque para concluir. Segure para remover.</Text>
         </View>
 

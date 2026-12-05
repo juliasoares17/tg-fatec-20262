@@ -1,7 +1,7 @@
 import * as Haptics from "expo-haptics";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useEffect, useState } from "react";
-import { AppState, Pressable, Text, View } from "react-native";
+import { Alert, AppState, Pressable, Text, View } from "react-native";
 
 import { botaoPrincipal, opcao, texto, textoSecundario } from "@/constants/estilos";
 import { useFoco } from "@/store/foco";
@@ -40,10 +40,9 @@ export function TimerFoco({ onFechar }: { onFechar: () => void }) {
     const fim = new Date(sessao.terminaEm).getTime();
 
     const relogio = setInterval(() => {
-      const segundos = Math.max(0, Math.round((fim - Date.now()) / 1000));
-      setRestante(segundos);
-
-      if (segundos === 0) {
+      const faltam = fim - Date.now();
+      setRestante(Math.max(0, Math.ceil(faltam / 1000)));
+      if (faltam <= 0) {
         clearInterval(relogio);
         if (concluirSessao()) {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -84,15 +83,35 @@ export function TimerFoco({ onFechar }: { onFechar: () => void }) {
     setIniciouAqui(true);
   }
 
-  function interromper() {
-    cancelarSessao();
-    setRestante(minutos * 60);
+  // Pergunta antes de interromper, avisando que a sessão não dará recompensa.
+  function confirmarInterrupcao(aoConfirmar: () => void) {
+    Alert.alert(
+      "Interromper sessão?",
+      "Se você sair agora, a sessão será interrompida e você não receberá as recompensas.",
+      [
+        { text: "Continuar focando", style: "cancel" },
+        { text: "Interromper", style: "destructive", onPress: aoConfirmar },
+      ]
+    );
   }
 
-  // Fechar a tela durante uma sessão também a cancela.
+  function interromper() {
+    confirmarInterrupcao(() => {
+      cancelarSessao();
+      setRestante(minutos * 60);
+    });
+  }
+
+  // Fechar a tela durante uma sessão também a cancela, mas só depois da confirmação.
   function fechar() {
-    cancelarSessao();
-    onFechar();
+    if (!emAndamento) {
+      onFechar();
+      return;
+    }
+    confirmarInterrupcao(() => {
+      cancelarSessao();
+      onFechar();
+    });
   }
 
   return (

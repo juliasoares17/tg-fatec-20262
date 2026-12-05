@@ -53,7 +53,7 @@ type EstadoPet = {
   ultimaAtividadeEm: string;
   tracos: Record<Traco, number>;
   setNome: (nome: string) => void;
-  setnomeUsuario: (nomeUsuario: string) => void;
+  setNomeUsuario: (nomeUsuario: string) => void;
   registrarAtividade: (atividade: Atividade) => void;
   garantirDataDeCriacao: () => void;
 };
@@ -70,7 +70,7 @@ export const usePet = create<EstadoPet>()(
       tracos: { curiosidade: 0, determinacao: 0, confianca: 0, gentileza: 0, sabedoria: 0 },
 
       setNome: (nome) => set({ nome }),
-      setnomeUsuario: (nomeUsuario) => set({ nomeUsuario }),
+      setNomeUsuario: (nomeUsuario) => set({ nomeUsuario }),
 
       registrarAtividade: (atividade) => {
         const agora = new Date();

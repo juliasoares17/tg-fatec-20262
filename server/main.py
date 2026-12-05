@@ -182,7 +182,7 @@ def saude():
 
 
 @app.post("/conversa")
-def conversa(pedido: PedidoConversa):
+def conversa(pedido: PedidoConversa) -> RespostaDoMascote:
     entrada = {
         "contexto": montar_contexto(pedido.contexto),
         "historico": converter_historico(pedido.historico),

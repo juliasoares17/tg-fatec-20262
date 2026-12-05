@@ -30,3 +30,10 @@ export function cumprimentoDoHorario(momento = new Date()) {
   if (hora >= 12 && hora < 18) return "Boa tarde!";
   return "Boa noite!";
 }
+
+// Transforma um dia ("AAAA-MM-DD") num número que aumenta 1 a cada dia.
+// Serve para escolher conteúdos que mudam à meia-noite, sem precisar guardar nada.
+export function numeroDoDia(dia = dataLocal()) {
+  const [ano, mes, numero] = dia.split("-").map(Number);
+  return Date.UTC(ano, mes - 1, numero) / UM_DIA_EM_MS;
+}
