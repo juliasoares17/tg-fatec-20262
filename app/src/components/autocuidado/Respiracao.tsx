@@ -6,6 +6,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "
 import { botaoPrincipal, opcao, texto, textoSecundario } from "@/constants/estilos";
 import { usePet } from "@/store/pet";
 import { TelaAtividade } from "./TelaAtividade";
+import { confirmarInterrupcao } from "./confirmarInterrupcao";
 
 type Fase = { nome: string; segundos: number; escala: number };
 type TipoRespiracao = { id: string; nome: string; descricao: string; fases: Fase[] };
@@ -96,20 +97,36 @@ export function Respiracao({ onFechar }: { onFechar: () => void }) {
     setRodando(true);
   }
 
-  function parar() {
+  function encerrarAnimacao() {
     setRodando(false);
     escala.value = withTiming(PEQUENO, { duration: 500 });
   }
 
+  function parar() {
+    confirmarInterrupcao("exercício", encerrarAnimacao);
+  }
+
+  // Fechar durante o exercício também pede confirmação.
+  function fechar() {
+    if (!rodando) {
+      onFechar();
+      return;
+    }
+    confirmarInterrupcao("exercício", () => {
+      encerrarAnimacao();
+      onFechar();
+    });
+  }
+
   function concluir() {
-    parar();
+    encerrarAnimacao();
     setConcluido(true);
     usePet.getState().registrarAtividade("respiracao");
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }
 
   return (
-    <TelaAtividade titulo="Respiração" onFechar={onFechar}>
+    <TelaAtividade titulo="Respiração" onFechar={fechar}>
       {!rodando && (
         <View className="gap-4 mb-6">
           <View className="flex-row gap-2 justify-center">

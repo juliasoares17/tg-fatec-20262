@@ -1,11 +1,12 @@
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { Aterramento } from "@/components/inicio/Aterramento";
 import { JogoMemoria } from "@/components/inicio/JogoMemoria";
 import { SugestoesDeMetas } from "@/components/inicio/SugestoesDeMetas";
+import { ModalAtividade } from "@/components/autocuidado/ModalAtividade";
 import { botaoPrincipal, cartao, texto, textoSecundario } from "@/constants/estilos";
 import { curiosidadeDoDia } from "@/data/curiosidades";
 import { useInicio } from "@/store/inicio";
@@ -142,13 +143,13 @@ export default function Inicio() {
         </View>
       </ScrollView>
 
-      <Modal visible={aterramentoAberto} animationType="slide" onRequestClose={() => setAterramentoAberto(false)}>
+      <ModalAtividade visivel={aterramentoAberto}>
         <Aterramento onFechar={() => setAterramentoAberto(false)} />
-      </Modal>
+      </ModalAtividade>
 
-      <Modal visible={jogoAberto} animationType="slide" onRequestClose={() => setJogoAberto(false)}>
+      <ModalAtividade visivel={jogoAberto}>
         <JogoMemoria onFechar={() => setJogoAberto(false)} />
-      </Modal>
+      </ModalAtividade>
     </>
   );
 }

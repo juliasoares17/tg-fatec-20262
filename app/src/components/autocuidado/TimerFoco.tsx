@@ -1,12 +1,13 @@
 import * as Haptics from "expo-haptics";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useEffect, useState } from "react";
-import { Alert, AppState, Pressable, Text, View } from "react-native";
+import { AppState, Pressable, Text, View } from "react-native";
 
 import { botaoPrincipal, opcao, texto, textoSecundario } from "@/constants/estilos";
 import { useFoco } from "@/store/foco";
 import { usePet } from "@/store/pet";
 import { TelaAtividade } from "./TelaAtividade";
+import { confirmarInterrupcao } from "./confirmarInterrupcao";
 
 const DURACOES = [5, 15, 25]; // em minutos, como define o RF04
 const ID_TELA_ACESA = "timer-de-foco";
@@ -83,20 +84,8 @@ export function TimerFoco({ onFechar }: { onFechar: () => void }) {
     setIniciouAqui(true);
   }
 
-  // Pergunta antes de interromper, avisando que a sessão não dará recompensa.
-  function confirmarInterrupcao(aoConfirmar: () => void) {
-    Alert.alert(
-      "Interromper sessão?",
-      "Se você sair agora, a sessão será interrompida e você não receberá as recompensas.",
-      [
-        { text: "Continuar focando", style: "cancel" },
-        { text: "Interromper", style: "destructive", onPress: aoConfirmar },
-      ]
-    );
-  }
-
   function interromper() {
-    confirmarInterrupcao(() => {
+    confirmarInterrupcao("sessão", () => {
       cancelarSessao();
       setRestante(minutos * 60);
     });
@@ -108,7 +97,7 @@ export function TimerFoco({ onFechar }: { onFechar: () => void }) {
       onFechar();
       return;
     }
-    confirmarInterrupcao(() => {
+    confirmarInterrupcao("sessão", () => {
       cancelarSessao();
       onFechar();
     });

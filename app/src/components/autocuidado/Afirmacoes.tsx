@@ -9,6 +9,7 @@ import { sortearAfirmacao } from "@/data/afirmacoes";
 import { usePet } from "@/store/pet";
 import { mesmasPalavras } from "@/utils/textos";
 import { TelaAtividade } from "./TelaAtividade";
+import { confirmarInterrupcao } from "./confirmarInterrupcao";
 
 const REPETICOES = 3;
 const COMEMORACOES = [
@@ -104,10 +105,20 @@ export function Afirmacoes({ onFechar }: { onFechar: () => void }) {
     ExpoSpeechRecognitionModule.start({ lang: "pt-BR", interimResults: false });
   }
 
-  function fechar() {
+  function sair() {
     if (escutandoAqui.current) ExpoSpeechRecognitionModule.stop();
     Speech.stop();
     onFechar();
+  }
+
+  // Se o usuário já começou a repetir, mas não terminou, avisa que não haverá recompensa.
+  function fechar() {
+    const comecou = repeticoes > 0 && !concluida;
+    if (!comecou) {
+      sair();
+      return;
+    }
+    confirmarInterrupcao("exercício", sair);
   }
 
   // ---------- Tela ----------

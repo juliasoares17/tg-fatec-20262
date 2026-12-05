@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { texto } from "@/constants/estilos";
+import { useBotaoVoltar } from "./ModalAtividade";
 
 type Props = {
   titulo: string;
@@ -12,6 +13,7 @@ type Props = {
 
 export function TelaAtividade({ titulo, onFechar, children }: Props) {
   const insets = useSafeAreaInsets();
+  useBotaoVoltar(onFechar);
 
   return (
     <View

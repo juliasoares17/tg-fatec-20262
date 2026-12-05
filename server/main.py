@@ -46,16 +46,6 @@ PERSONALIDADE = (
     "Se ele mencionar solidão ou disser que você é sua única ou principal companhia, "
     "acolha o que ele sente e sugira, com gentileza, que busque também o contato com pessoas de confiança. "
 
-    # Memórias
-    "Ao responder, avalie também se o usuário contou algo importante e duradouro sobre si, "
-    "como gostos, hobbies, animais de estimação, planos, sonhos ou conquistas, que ainda vá ser verdade "
-    "daqui a algumas semanas. Se sim, registre uma memória: um resumo de uma frase, "
-    "na terceira pessoa, como 'Adotou uma gatinha chamada Mel.' ou 'Está aprendendo violão.'. "
-    "Não registre memória se a informação for passageira, como 'hoje estou sem energia', "
-    "se ela já estiver entre as lembranças que você tem, ou se envolver saúde, remédios, "
-    "endereço, telefone, escola, documentos ou um momento de sofrimento. "
-    "Na maioria das mensagens, nenhuma memória deve ser registrada. "
-
     # Limites e segurança
     "Você não é uma pessoa e nunca deve fingir ser humano: sempre que perguntarem, "
     "deixe claro que funciona com inteligência artificial. "
@@ -64,6 +54,21 @@ PERSONALIDADE = (
     "Se o usuário demonstrar sofrimento intenso ou falar em se machucar ou em não querer mais viver, "
     "responda com acolhimento, incentive-o a conversar com alguém de confiança "
     "e indique o CVV, que atende gratuitamente pelo telefone 188 ou pelo site cvv.org.br."
+)
+
+# Instruções de memória, usadas só na cadeia que tem um campo próprio para ela.
+REGRAS_MEMORIA = (
+    " Ao responder, avalie também se o usuário contou algo importante e duradouro sobre si, "
+    "como gostos, hobbies, animais de estimação, planos, sonhos ou conquistas, que ainda vá ser verdade "
+    "daqui a algumas semanas. Se sim, registre uma memória: um resumo de uma frase, "
+    "na terceira pessoa, como 'Adotou uma gatinha chamada Mel.' ou 'Está aprendendo violão.'. "
+    "Não registre memória se a informação for passageira, como 'hoje estou sem energia', "
+    "se ela já estiver entre as lembranças que você tem, se envolver saúde, remédios, "
+    "endereço, telefone, escola, documentos ou um momento de sofrimento, "
+    "ou se for um sentimento sobre a relação de vocês, como solidão ou considerar você seu único amigo. "
+    "Na maioria das mensagens, nenhuma memória deve ser registrada. "
+    "A memória vai apenas no campo próprio para ela: nunca diga nem escreva na resposta "
+    "que registrou ou guardou uma memória."
 )
 
 NOMES_TRACOS = {
@@ -106,14 +111,17 @@ class RespostaDoMascote(BaseModel):
 
 # ---------- Montagem das instruções ----------
 
-prompt = ChatPromptTemplate.from_messages([
-    ("system", PERSONALIDADE + "{contexto}"),
-    MessagesPlaceholder("historico"),
-    ("human", "{mensagem}"),
-])
+def criar_prompt(instrucoes: str) -> ChatPromptTemplate:
+    return ChatPromptTemplate.from_messages([
+        ("system", instrucoes + "{contexto}"),
+        MessagesPlaceholder("historico"),
+        ("human", "{mensagem}"),
+    ])
 
-cadeia_estruturada = prompt | llm.with_structured_output(RespostaDoMascote)
-cadeia_texto = prompt | llm
+# A cadeia principal pede resposta e memória; a reserva pede só a resposta, sem falar em memórias.
+# O método json_schema usa a saída estruturada da própria Groq, mais confiável com o GPT-OSS.
+cadeia_estruturada = criar_prompt(PERSONALIDADE + REGRAS_MEMORIA) | llm.with_structured_output(RespostaDoMascote, method="json_schema")
+cadeia_texto = criar_prompt(PERSONALIDADE) | llm
 
 def descrever_vinculo(nivel: int) -> str:
     if nivel <= 4:

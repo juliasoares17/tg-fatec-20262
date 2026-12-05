@@ -28,6 +28,12 @@ export default function Conversa() {
   const [ouvindo, setOuvindo] = useState(false);
   const [erro, setErro] = useState("");
   const [memoriaNova, setMemoriaNova] = useState<string | null>(null);
+  const [acordando, setAcordando] = useState(false);
+  // Indica se a aba de conversa está visível, para o pet só falar quando o usuário estiver nela.
+  const naTela = useRef(true);
+  // Envio em andamento, para poder cancelá-lo se o usuário sair do app.
+  const envioAtual = useRef<AbortController | null>(null);
+  const saiuDoApp = useRef(false);
   const lista = useRef<FlatList>(null);
   // Indica se foi esta tela que ligou o microfone, para ignorar o que for dito em outras telas.
   const escutandoAqui = useRef(false);
@@ -39,7 +45,9 @@ export default function Conversa() {
   useFocusEffect(
     useCallback(() => {
       setDiaDaConversa(dataLocal());
+      naTela.current = true;
       return () => {
+        naTela.current = false;
         Speech.stop();
       };
     }, [])
@@ -49,7 +57,14 @@ export default function Conversa() {
   useEffect(() => {
     const assinatura = AppState.addEventListener("change", (situacao) => {
       if (situacao === "active") setDiaDaConversa(dataLocal());
-      if (situacao === "background") Speech.stop();
+      if (situacao === "background") {
+        Speech.stop();
+        // Sair do app interrompe o envio, como acontece com o timer de foco.
+        if (envioAtual.current) {
+          saiuDoApp.current = true;
+          envioAtual.current.abort();
+        }
+      }
     });
     return () => assinatura.remove();
   }, []);
@@ -72,15 +87,19 @@ export default function Conversa() {
     const historico = useConversa.getState().mensagens.slice(-10);
     adicionarMensagem("usuario", mensagem);
     setCarregando(true);
+    // Se a resposta demorar, provavelmente o servidor está acordando.
+    const avisoAcordando = setTimeout(() => setAcordando(true), 10 * 1000);
 
     try {
+      const controle = new AbortController();
+      envioAtual.current = controle;
       const retorno = await enviarMensagem(mensagem, historico, {
         nome_mascote: pet.nome,
         nome_usuario: pet.nomeUsuario,
         tracos_fortes: tracosFortes(pet.tracos),
         nivel_vinculo: calcularNivel(pet.vinculo).nivel,
         memorias: memoriasParaEnviar(useMemorias.getState().memorias, mensagem),
-      });
+      }, controle);
       adicionarMensagem("pet", retorno.resposta);
       pet.registrarAtividade("conversa");
       // Se o servidor sugeriu uma memória, ela é salva no celular e o usuário é avisado.
@@ -88,11 +107,22 @@ export default function Conversa() {
         useMemorias.getState().adicionar(retorno.memoria);
         setMemoriaNova(retorno.memoria);
       }
-      Speech.stop();
-      Speech.speak(retorno.resposta, { language: "pt-BR" });
+      // Só lê em voz alta se o usuário ainda estiver na conversa.
+      if (naTela.current && AppState.currentState === "active") {
+        Speech.stop();
+        Speech.speak(retorno.resposta, { language: "pt-BR" });
+      }
     } catch {
-      setErro("Não foi possível falar com o servidor. Tente de novo em instantes.");
+      setErro(
+        saiuDoApp.current
+          ? "A conversa foi interrompida porque você saiu do app. Envie sua mensagem novamente quando quiser."
+          : "Não foi possível falar com o servidor. Tente de novo em instantes."
+      );
     } finally {
+      envioAtual.current = null;
+      saiuDoApp.current = false;
+      clearTimeout(avisoAcordando);
+      setAcordando(false);
       setCarregando(false);
     }
   }
@@ -161,7 +191,13 @@ export default function Conversa() {
           📝 {pet.nome} guardou uma memória: "{memoriaNova}"
         </Text>
       )}
-      {carregando && <Text className={`px-4 pb-1 ${textoSecundario}`}>{pet.nome} está pensando...</Text>}
+      {carregando && (
+        <Text className={`px-4 pb-1 ${textoSecundario}`}>
+          {acordando
+            ? `${pet.nome} está acordando... isso pode levar até um minuto.`
+            : `${pet.nome} está pensando...`}
+        </Text>
+      )}
       {erro ? <Text className="px-4 pb-1 text-red-500">{erro}</Text> : null}
 
       <View className="flex-row items-center gap-2 p-3 border-t border-neutral-300 dark:border-neutral-700">

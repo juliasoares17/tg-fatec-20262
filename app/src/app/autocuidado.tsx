@@ -1,6 +1,6 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import {Pressable, ScrollView, Text, View } from "react-native";
 
 import { Respiracao } from "@/components/autocuidado/Respiracao";
 import { TimerFoco } from "@/components/autocuidado/TimerFoco";
@@ -9,6 +9,7 @@ import { Reflexoes } from "@/components/autocuidado/Reflexoes";
 import { cartao, texto, textoSecundario } from "@/constants/estilos";
 import { type AtividadeDeAutocuidado, useAtividades } from "@/store/atividades";
 import { cumprimentoDoHorario } from "@/utils/datas";
+import { ModalAtividade } from "@/components/autocuidado/ModalAtividade";
 
 type IdAtividade = AtividadeDeAutocuidado;
 
@@ -57,21 +58,21 @@ export default function Autocuidado() {
         ))}
       </ScrollView>
 
-      <Modal visible={aberta === "foco"} animationType="slide" onRequestClose={fechar}>
+      <ModalAtividade visivel={aberta === "foco"}>
         <TimerFoco onFechar={fechar} />
-      </Modal>
+      </ModalAtividade>
 
-      <Modal visible={aberta === "respiracao"} animationType="slide" onRequestClose={fechar}>
+      <ModalAtividade visivel={aberta === "respiracao"}>
         <Respiracao onFechar={fechar} />
-      </Modal>
+      </ModalAtividade>
 
-      <Modal visible={aberta === "reflexao"} animationType="slide" onRequestClose={fechar}>
+      <ModalAtividade visivel={aberta === "reflexao"}>
         <Reflexoes onFechar={fechar} />
-      </Modal>
+      </ModalAtividade>
 
-      <Modal visible={aberta === "afirmacao"} animationType="slide" onRequestClose={fechar}>
+      <ModalAtividade visivel={aberta === "afirmacao"}>
         <Afirmacoes onFechar={fechar} />
-      </Modal>
+      </ModalAtividade>
     </>
   );
 }
