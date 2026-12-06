@@ -64,6 +64,7 @@ type EstadoPet = {
   setNome: (nome: string) => void;
   setNomeUsuario: (nomeUsuario: string) => void;
   registrarAtividade: (atividade: Atividade) => void;
+  gastarDiamantes: (valor: number) => boolean;
   garantirDataDeCriacao: () => void;
 };
 
@@ -112,6 +113,13 @@ export const usePet = create<EstadoPet>()(
             ultimaAtividadeEm: agora.toISOString(),
           };
         });
+      },
+
+      // Desconta diamantes se houver saldo suficiente. Retorna true se o desconto foi feito.
+      gastarDiamantes: (valor) => {
+        if (valor < 0 || get().diamantes < valor) return false;
+        set((estado) => ({ diamantes: estado.diamantes - valor }));
+        return true;
       },
 
       // Grava a data de criação do pet só na primeira vez que o app é aberto

@@ -8,9 +8,11 @@ import { JogoMemoria } from "@/components/inicio/JogoMemoria";
 import { SugestoesDeMetas } from "@/components/inicio/SugestoesDeMetas";
 import { ModalAtividade } from "@/components/autocuidado/ModalAtividade";
 import { Expressao, PetDesenho } from "@/components/pet/PetDesenho";
+import { Loja } from "@/components/loja/Loja";
 import { botaoPrincipal, cartao, texto, textoSecundario } from "@/constants/estilos";
 import { curiosidadeDoDia } from "@/data/curiosidades";
-import { useInicio } from "@/store/inicio";
+import { useMetas } from "@/store/metas";
+import { usePreferencias } from "@/store/preferencias";
 import { diaHoje } from "@/utils/datas";
 import { calcularNivel, usePet } from "@/store/pet";
 
@@ -29,12 +31,13 @@ function expressaoDoPet(ultimaAtividadeEm: string, nivel: number, agora: number)
 
 export default function Inicio() {
   const pet = usePet();
-  const { metas, curiosidadeLidaEm, adicionarMeta, removerMeta, concluirMeta, marcarCuriosidadeLida } =
-    useInicio();
-
+  const { metas, adicionarMeta, removerMeta, concluirMeta } = useMetas();
+  const curiosidadeLidaEm = usePreferencias((estado) => estado.curiosidadeLidaEm);
+  const marcarCuriosidadeLida = usePreferencias((estado) => estado.marcarCuriosidadeLida);
   const [novaMeta, setNovaMeta] = useState("");
   const [aterramentoAberto, setAterramentoAberto] = useState(false);
   const [jogoAberto, setJogoAberto] = useState(false);
+  const [lojaAberta, setLojaAberta] = useState(false);
   const { nivel } = calcularNivel(pet.vinculo);
 
   // Atualiza o "agora" ao voltar para a aba e a cada minuto,
@@ -150,6 +153,16 @@ export default function Inicio() {
           <Text className={`text-xs ${textoSecundario}`}>Toque para concluir. Segure para remover.</Text>
         </View>
 
+        {/* LOJA */}
+        <Pressable onPress={() => setLojaAberta(true)} className={`${cartao} flex-row items-center gap-3`}>
+          <Text className="text-3xl">🛍️</Text>
+          <View className="flex-1">
+            <Text className={`text-lg font-bold ${texto}`}>Loja</Text>
+            <Text className={textoSecundario}>Troque seus diamantes por itens</Text>
+          </View>
+          <Text className={`font-bold ${texto}`}>💎 {pet.diamantes}</Text>
+        </Pressable>
+
         {/* CURIOSIDADE DO DIA */}
         <View className={`${cartao} gap-3`}>
           <Text className={`text-lg font-bold ${texto}`}>💡 Curiosidade do dia</Text>
@@ -162,6 +175,7 @@ export default function Inicio() {
             </Pressable>
           )}
         </View>
+
       </ScrollView>
 
       <ModalAtividade visivel={aterramentoAberto}>
@@ -170,6 +184,10 @@ export default function Inicio() {
 
       <ModalAtividade visivel={jogoAberto}>
         <JogoMemoria onFechar={() => setJogoAberto(false)} />
+      </ModalAtividade>
+
+      <ModalAtividade visivel={lojaAberta}>
+        <Loja onFechar={() => setLojaAberta(false)} />
       </ModalAtividade>
     </>
   );

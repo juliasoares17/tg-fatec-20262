@@ -2,6 +2,7 @@ import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+
 import { diaHoje } from "@/utils/datas";
 
 export type Meta = {
@@ -12,20 +13,18 @@ export type Meta = {
 
 const METAS_INICIAIS = ["Beber água", "Escovar os dentes", "Fazer uma pausa para alongar", "Comer uma fruta"];
 
-type EstadoInicio = {
+type EstadoMetas = {
   metas: Meta[];
-  curiosidadeLidaEm: string | null;
   adicionarMeta: (titulo: string) => void;
   removerMeta: (id: string) => void;
   concluirMeta: (id: string) => boolean;
-  marcarCuriosidadeLida: () => boolean;
 };
 
-export const useInicio = create<EstadoInicio>()(
+// MetasStore do documento: as metas diárias do usuário (RF03).
+export const useMetas = create<EstadoMetas>()(
   persist(
     (set, get) => ({
       metas: METAS_INICIAIS.map((titulo) => ({ id: Crypto.randomUUID(), titulo, concluidaEm: null })),
-      curiosidadeLidaEm: null,
 
       adicionarMeta: (titulo) =>
         set((estado) => ({
@@ -35,7 +34,7 @@ export const useInicio = create<EstadoInicio>()(
       removerMeta: (id) =>
         set((estado) => ({ metas: estado.metas.filter((meta) => meta.id !== id) })),
 
-      // Retorna true só se a meta foi concluída AGORA (e não já estava concluída hoje)
+      // Retorna true só se a meta foi concluída AGORA (e não já estava concluída hoje).
       concluirMeta: (id) => {
         const meta = get().metas.find((item) => item.id === id);
         if (!meta || diaHoje(meta.concluidaEm)) return false;
@@ -47,13 +46,7 @@ export const useInicio = create<EstadoInicio>()(
         }));
         return true;
       },
-
-      marcarCuriosidadeLida: () => {
-        if (diaHoje(get().curiosidadeLidaEm)) return false;
-        set({ curiosidadeLidaEm: new Date().toISOString() });
-        return true;
-      },
     }),
-    { name: "inicio", storage: createJSONStorage(() => Storage) }
+    { name: "metas", storage: createJSONStorage(() => Storage) }
   )
 );

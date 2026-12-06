@@ -1,0 +1,87 @@
+import * as Haptics from "expo-haptics";
+import { useState } from "react";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+
+import { TelaAtividade } from "@/components/autocuidado/TelaAtividade";
+import { botaoPrincipal, cartao, texto } from "@/constants/estilos";
+import { CategoriaItem, Item, ITENS } from "@/data/itens";
+import { estaDesbloqueado, useLoja } from "@/store/loja";
+import { usePet } from "@/store/pet";
+
+const NOMES_CATEGORIAS: Record<CategoriaItem, string> = {
+  som: "Sons ambientes",
+  fundo: "Fundos",
+  "tema-reflexao": "Temas de reflexão",
+  "tema-curiosidade": "Temas de curiosidade",
+};
+
+const AVISO_SEM_SALDO = "Ainda não há diamantes suficientes. Eles vêm das atividades de autocuidado.";
+
+export function Loja({ onFechar }: { onFechar: () => void }) {
+  const diamantes = usePet((estado) => estado.diamantes);
+  const desbloqueados = useLoja((estado) => estado.desbloqueados);
+  const comprar = useLoja((estado) => estado.comprar);
+  const [aviso, setAviso] = useState("");
+
+  // Só mostra as categorias que já têm itens no catálogo.
+  const categorias = (Object.keys(NOMES_CATEGORIAS) as CategoriaItem[]).filter((categoria) =>
+    ITENS.some((item) => item.categoria === categoria)
+  );
+
+  // Pede confirmação antes de gastar, para evitar compras por engano.
+  function confirmarCompra(item: Item) {
+    if (diamantes < item.preco) {
+      setAviso(AVISO_SEM_SALDO);
+      return;
+    }
+    Alert.alert("Comprar item", `Trocar ${item.preco} 💎 por "${item.nome}"?`, [
+      { text: "Cancelar", style: "cancel" },
+      { text: "Comprar", onPress: () => finalizarCompra(item) },
+    ]);
+  }
+
+  function finalizarCompra(item: Item) {
+    const resultado = comprar(item.id);
+    if (resultado === "comprado") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setAviso(`"${item.nome}" agora é seu! 🎉`);
+    } else if (resultado === "saldoInsuficiente") {
+      setAviso(AVISO_SEM_SALDO);
+    }
+  }
+
+  return (
+    <TelaAtividade titulo="Loja" onFechar={onFechar}>
+      <Text className={`text-lg mb-2 ${texto}`}>💎 {diamantes} diamantes</Text>
+      {aviso ? <Text className="text-emerald-600 mb-2">{aviso}</Text> : null}
+
+      <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: 20 }}>
+        {categorias.map((categoria) => (
+          <View key={categoria} className="gap-2">
+            <Text className={`text-xl font-bold ${texto}`}>{NOMES_CATEGORIAS[categoria]}</Text>
+
+            {ITENS.filter((item) => item.categoria === categoria).map((item) => {
+              const desbloqueado = estaDesbloqueado(item, desbloqueados);
+              const temSaldo = diamantes >= item.preco;
+              return (
+                <View key={item.id} className={`${cartao} flex-row items-center gap-3`}>
+                  <Text className={`flex-1 text-base ${texto}`}>{item.nome}</Text>
+                  {desbloqueado ? (
+                    <Text className="text-emerald-600 font-bold">{item.preco === 0 ? "Grátis" : "✓ Seu"}</Text>
+                  ) : (
+                    <Pressable
+                      onPress={() => confirmarCompra(item)}
+                      className={`${botaoPrincipal} ${temSaldo ? "" : "opacity-40"}`}
+                    >
+                      <Text className="text-white font-bold">{item.preco} 💎</Text>
+                    </Pressable>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </ScrollView>
+    </TelaAtividade>
+  );
+}

@@ -2,12 +2,10 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text } from "react-native";
 
 import { cartao, texto, textoSecundario } from "@/constants/estilos";
-import { estaDisponivel, ITENS } from "@/data/itens";
+import { ITENS } from "@/data/itens";
 import { perguntasDoTema } from "@/data/perguntas";
+import { estaDesbloqueado, useLoja } from "@/store/loja";
 import { TelaAtividade } from "./TelaAtividade";
-
-// Provisório: enquanto a loja não existe, nenhum pacote foi desbloqueado.
-const ITENS_DESBLOQUEADOS: string[] = [];
 
 const PACOTES = ITENS.filter((item) => item.categoria === "tema-reflexao");
 
@@ -19,6 +17,7 @@ type Props = {
 // Escolha livre da pergunta: primeiro o pacote, depois a pergunta.
 export function EscolhaDePergunta({ aoEscolher, aoVoltar }: Props) {
   const [pacoteId, setPacoteId] = useState<string | null>(null);
+  const desbloqueados = useLoja((estado) => estado.desbloqueados);
 
   // ---------- Perguntas do pacote escolhido ----------
 
@@ -45,7 +44,7 @@ export function EscolhaDePergunta({ aoEscolher, aoVoltar }: Props) {
     <TelaAtividade titulo="Escolha um pacote" onFechar={aoVoltar}>
       <ScrollView contentContainerStyle={{ gap: 12 }}>
         {PACOTES.map((pacote) => {
-          const disponivel = estaDisponivel(pacote, ITENS_DESBLOQUEADOS);
+          const disponivel = estaDesbloqueado(pacote, desbloqueados);
 
           return (
             <Pressable
