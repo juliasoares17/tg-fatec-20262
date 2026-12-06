@@ -6,6 +6,7 @@ import { COR_PADRAO, type IdCor } from "@/constants/coresPet";
 import { VOZ_PADRAO, type IdVoz } from "@/services/voz";
 
 export type Traco = "curiosidade" | "determinacao" | "confianca" | "gentileza" | "sabedoria";
+
 export type Atividade =
   | "conversa"
   | "reflexao"
@@ -47,6 +48,7 @@ export const RECOMPENSAS: Record<Atividade, Recompensa> = {
 const PONTOS_POR_NIVEL = 50;
 
 type EscolhasIniciais = { nome: string; nomeUsuario: string; cor: IdCor; voz: IdVoz };
+
 type EstadoPet = {
   nome: string;
   nomeUsuario: string;

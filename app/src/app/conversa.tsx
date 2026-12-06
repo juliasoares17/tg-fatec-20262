@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Pressable, Text, TextInput, View, AppState } from "react-native";
 import { tracosFortes } from "@/utils/tracos";
 import { enviarMensagem } from "@/services/api";
+import { falar } from "@/services/voz";
 import { BalaoMensagem } from "@/components/conversa/BalaoMensagem";
 import { ConversasAnteriores } from "@/components/conversa/ConversasAnteriores";
 import { diaDaMensagem, useConversa } from "@/store/conversa";
@@ -109,8 +110,7 @@ export default function Conversa() {
       }
       // Só lê em voz alta se o usuário ainda estiver na conversa.
       if (naTela.current && AppState.currentState === "active") {
-        Speech.stop();
-        Speech.speak(retorno.resposta, { language: "pt-BR" });
+        falar(retorno.resposta, pet.voz);
       }
     } catch {
       setErro(

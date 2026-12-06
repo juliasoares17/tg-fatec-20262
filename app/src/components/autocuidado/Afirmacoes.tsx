@@ -6,6 +6,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { botaoPrincipal, texto, textoSecundario } from "@/constants/estilos";
 import { sortearAfirmacao } from "@/data/afirmacoes";
+import { falar } from "@/services/voz";
 import { usePet } from "@/store/pet";
 import { mesmasPalavras } from "@/utils/textos";
 import { TelaAtividade } from "./TelaAtividade";
@@ -80,7 +81,7 @@ export function Afirmacoes({ onFechar }: { onFechar: () => void }) {
     setAviso("");
     setComemoracao(mensagem);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    Speech.speak(mensagem, { language: "pt-BR" });
+    falar(mensagem, usePet.getState().voz);
 
     if (total === REPETICOES) {
       usePet.getState().registrarAtividade("afirmacao");
