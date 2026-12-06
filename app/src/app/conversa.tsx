@@ -6,22 +6,19 @@ import {
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Pressable, Text, TextInput, View, AppState } from "react-native";
-import { tracosFortes } from "@/utils/tracos";
-import { enviarMensagem } from "@/services/api";
 import { falar } from "@/services/voz";
 import { BalaoMensagem } from "@/components/conversa/BalaoMensagem";
 import { ConversasAnteriores } from "@/components/conversa/ConversasAnteriores";
 import { diaDaMensagem, useConversa } from "@/store/conversa";
-import { memoriasParaEnviar, useMemorias } from "@/store/memorias";
 import { dataLocal } from "@/utils/datas";
-import { calcularNivel, usePet } from "@/store/pet";
+import { usePet } from "@/store/pet";
 
 const texto = "text-neutral-900 dark:text-neutral-100";
 const textoSecundario = "text-neutral-500 dark:text-neutral-400";
 
 export default function Conversa() {
   const mensagens = useConversa((estado) => estado.mensagens);
-  const adicionarMensagem = useConversa((estado) => estado.adicionarMensagem);
+  const enviarConversa = useConversa((estado) => estado.enviar);
   const pet = usePet();
 
   const [entrada, setEntrada] = useState("");
@@ -83,30 +80,16 @@ export default function Conversa() {
     setEntrada("");
     setErro("");
     setMemoriaNova(null);
-
-    // As 10 mensagens mais recentes, de qualquer dia, para o mascote não perder o fio da conversa.
-    const historico = useConversa.getState().mensagens.slice(-10);
-    adicionarMensagem("usuario", mensagem);
     setCarregando(true);
     // Se a resposta demorar, provavelmente o servidor está acordando.
     const avisoAcordando = setTimeout(() => setAcordando(true), 10 * 1000);
+    // Botão de cancelar, usado se o usuário sair do app durante o envio.
+    const controle = new AbortController();
+    envioAtual.current = controle;
 
     try {
-      const controle = new AbortController();
-      envioAtual.current = controle;
-      const retorno = await enviarMensagem(mensagem, historico, {
-        nome_mascote: pet.nome,
-        nome_usuario: pet.nomeUsuario,
-        tracos_fortes: tracosFortes(pet.tracos),
-        nivel_vinculo: calcularNivel(pet.vinculo).nivel,
-        memorias: memoriasParaEnviar(useMemorias.getState().memorias, mensagem),
-      }, controle);
-      adicionarMensagem("pet", retorno.resposta);
-      pet.registrarAtividade("conversa");
-      // Se o servidor sugeriu uma memória, o usuário é avisado se a memória foi realmente salva (repetidas são ignoradas).
-      if (retorno.memoria && useMemorias.getState().adicionar(retorno.memoria)) {
-        setMemoriaNova(retorno.memoria);
-      }
+      const retorno = await enviarConversa(mensagem, controle);
+      if (retorno.memoriaNova) setMemoriaNova(retorno.memoriaNova);
       // Só lê em voz alta se o usuário ainda estiver na conversa.
       if (naTela.current && AppState.currentState === "active") {
         falar(retorno.resposta, pet.voz);
@@ -115,7 +98,7 @@ export default function Conversa() {
       setErro(
         saiuDoApp.current
           ? "A conversa foi interrompida porque você saiu do app. Envie sua mensagem novamente quando quiser."
-          : "Não foi possível falar com o servidor. Tente de novo em instantes."
+          : "Não foi possível falar com o servidor. Tente de novo em alguns instantes."
       );
     } finally {
       envioAtual.current = null;

@@ -2,9 +2,15 @@ import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { enviarMensagem } from "@/services/api";
+import { memoriasParaEnviar, useMemorias } from "@/store/memorias";
+import { calcularNivel, usePet } from "@/store/pet";
+import { tracosFortes } from "@/utils/tracos";
 import { dataLocal, UM_DIA_EM_MS } from "@/utils/datas";
 
 const DIAS_DE_HISTORICO = 15;
+// Quantas mensagens recentes vão junto, para o mascote não perder o fio da conversa.
+const MENSAGENS_NO_HISTORICO = 10;
 
 export type Autor = "usuario" | "pet";
 
@@ -32,15 +38,18 @@ export function diasAnteriores(mensagens: Mensagem[]) {
   return [...dias].sort().reverse();
 }
 
+export type RespostaDaConversa = { resposta: string; memoriaNova: string | null };
+
 type EstadoConversa = {
   mensagens: Mensagem[];
   adicionarMensagem: (autor: Autor, texto: string) => void;
+  enviar: (mensagem: string, controle?: AbortController) => Promise<RespostaDaConversa>;
   excluirAntigas: () => void;
 };
 
 export const useConversa = create<EstadoConversa>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       mensagens: [],
 
       adicionarMensagem: (autor, texto) =>
@@ -50,6 +59,34 @@ export const useConversa = create<EstadoConversa>()(
             { id: Crypto.randomUUID(), autor, texto, criadaEm: new Date().toISOString() },
           ],
         })),
+
+      // Envia uma mensagem ao servidor e guarda a conversa.
+      // Se o servidor falhar, a mensagem do usuário continua salva e o erro segue para a tela.
+      enviar: async (mensagem, controle) => {
+        // O histórico é lido antes de salvar a mensagem nova, para ela não ir repetida.
+        const historico = get().mensagens.slice(-MENSAGENS_NO_HISTORICO);
+        get().adicionarMensagem("usuario", mensagem);
+
+        const pet = usePet.getState();
+        const retorno = await enviarMensagem(
+          mensagem,
+          historico,
+          {
+            nome_mascote: pet.nome,
+            nome_usuario: pet.nomeUsuario,
+            tracos_fortes: tracosFortes(pet.tracos),
+            nivel_vinculo: calcularNivel(pet.vinculo).nivel,
+            memorias: memoriasParaEnviar(useMemorias.getState().memorias, mensagem),
+          },
+          controle
+        );
+
+        get().adicionarMensagem("pet", retorno.resposta);
+        pet.registrarAtividade("conversa");
+
+        const memoriaSalva = !!retorno.memoria && useMemorias.getState().adicionar(retorno.memoria);
+        return { resposta: retorno.resposta, memoriaNova: memoriaSalva ? retorno.memoria : null };
+      },
 
       // Apaga as mensagens com mais de 15 dias.
       excluirAntigas: () => {
