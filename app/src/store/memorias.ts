@@ -2,7 +2,7 @@ import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { palavrasDe } from "@/utils/textos";
+import { mesmasPalavras, palavrasDe } from "@/utils/textos";
 
 const MAXIMO_MEMORIAS_ENVIADAS = 20;
 const MEMORIAS_RECENTES = 15;
@@ -27,23 +27,29 @@ export type Memoria = {
 
 type EstadoMemorias = {
   memorias: Memoria[];
-  adicionar: (conteudo: string) => void;
+  adicionar: (conteudo: string) => boolean;
   remover: (id: string) => void;
 };
 
 export const useMemorias = create<EstadoMemorias>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       memorias: [],
 
-      // Guarda uma memória nova, com o momento atual.
-      adicionar: (conteudo) =>
+      // Guarda uma memória com o momento atual, a não ser que já exista uma igual.
+      // Retorna true só se a memória foi realmente salva.
+      adicionar: (conteudo) => {
+        const jaExiste = get().memorias.some((memoria) => mesmasPalavras(memoria.conteudo, conteudo));
+        if (jaExiste) return false;
+
         set((estado) => ({
           memorias: [
             ...estado.memorias,
             { id: Crypto.randomUUID(), conteudo, criadaEm: new Date().toISOString() },
           ],
-        })),
+        }));
+        return true;
+      },
 
       // Apaga uma memória escolhida pelo usuário.
       remover: (id) =>

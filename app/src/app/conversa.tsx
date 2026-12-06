@@ -103,9 +103,8 @@ export default function Conversa() {
       }, controle);
       adicionarMensagem("pet", retorno.resposta);
       pet.registrarAtividade("conversa");
-      // Se o servidor sugeriu uma memória, ela é salva no celular e o usuário é avisado.
-      if (retorno.memoria) {
-        useMemorias.getState().adicionar(retorno.memoria);
+      // Se o servidor sugeriu uma memória, o usuário é avisado se a memória foi realmente salva (repetidas são ignoradas).
+      if (retorno.memoria && useMemorias.getState().adicionar(retorno.memoria)) {
         setMemoriaNova(retorno.memoria);
       }
       // Só lê em voz alta se o usuário ainda estiver na conversa.

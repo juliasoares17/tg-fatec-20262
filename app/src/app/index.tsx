@@ -1,29 +1,30 @@
 import * as Haptics from "expo-haptics";
-import { router } from "expo-router";
-import { useState } from "react";
-import { Alert, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, AppState, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 import { Aterramento } from "@/components/inicio/Aterramento";
 import { JogoMemoria } from "@/components/inicio/JogoMemoria";
 import { SugestoesDeMetas } from "@/components/inicio/SugestoesDeMetas";
 import { ModalAtividade } from "@/components/autocuidado/ModalAtividade";
+import { Expressao, PetDesenho } from "@/components/pet/PetDesenho";
 import { botaoPrincipal, cartao, texto, textoSecundario } from "@/constants/estilos";
 import { curiosidadeDoDia } from "@/data/curiosidades";
 import { useInicio } from "@/store/inicio";
 import { diaHoje } from "@/utils/datas";
 import { calcularNivel, usePet } from "@/store/pet";
 
-// Máquina de estados simples da expressão do pet
-function expressaoDoPet(ultimaAtividadeEm: string, nivel: number) {
-  const hora = new Date().getHours();
+// Escolhe a expressão do pet pelo horário, pela atividade recente e pelo vínculo.
+function expressaoDoPet(ultimaAtividadeEm: string, nivel: number, agora: number): { expressao: Expressao; frase: string } {
+  const hora = new Date(agora).getHours();
   const minutosDesdeAtividade = ultimaAtividadeEm
-    ? (Date.now() - new Date(ultimaAtividadeEm).getTime()) / 60000
+    ? (agora - new Date(ultimaAtividadeEm).getTime()) / 60000
     : Infinity;
 
-  if (hora >= 22 || hora < 6) return { emoji: "😴", frase: "está com sono" };
-  if (minutosDesdeAtividade < 10) return { emoji: "😄", frase: "está feliz com você" };
-  if (nivel >= 5) return { emoji: "🥰", frase: "adora a sua companhia" };
-  return { emoji: "🙂", frase: "está em paz" };
+  if (hora >= 22 || hora < 6) return { expressao: "sono", frase: "está com sono" };
+  if (minutosDesdeAtividade < 10) return { expressao: "feliz", frase: "está feliz com você" };
+  if (nivel >= 5) return { expressao: "carinho", frase: "adora a sua companhia" };
+  return { expressao: "paz", frase: "está em paz" };
 }
 
 export default function Inicio() {
@@ -35,7 +36,27 @@ export default function Inicio() {
   const [aterramentoAberto, setAterramentoAberto] = useState(false);
   const [jogoAberto, setJogoAberto] = useState(false);
   const { nivel } = calcularNivel(pet.vinculo);
-  const expressao = expressaoDoPet(pet.ultimaAtividadeEm, nivel);
+
+  // Atualiza o "agora" ao voltar para a aba e a cada minuto,
+  // para o pet ficar com sono às 22h ou deixar de estar feliz depois de 10 minutos.
+  const [agora, setAgora] = useState(Date.now());
+  useFocusEffect(
+    useCallback(() => {
+      setAgora(Date.now());
+      const relogio = setInterval(() => setAgora(Date.now()), 60 * 1000);
+      return () => clearInterval(relogio);
+    }, [])
+  );
+
+  // O mesmo quando o app volta a ficar ativo, por exemplo depois de a tela apagar.
+  useEffect(() => {
+    const assinatura = AppState.addEventListener("change", (situacao) => {
+      if (situacao === "active") setAgora(Date.now());
+    });
+    return () => assinatura.remove();
+  }, []);
+
+  const { expressao, frase } = expressaoDoPet(pet.ultimaAtividadeEm, nivel, agora);
 
   function concluir(id: string) {
     if (concluirMeta(id)) {
@@ -69,9 +90,9 @@ export default function Inicio() {
       <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }}>
         {/* PET */}
         <View className={`${cartao} items-center gap-1 py-6`}>
-          <Text style={{ fontSize: 96 }}>{expressao.emoji}</Text>
+          <PetDesenho cor={pet.cor} expressao={expressao} tamanho={180} />
           <Text className={`text-xl font-bold ${texto}`}>
-            {pet.nome} {expressao.frase}
+            {pet.nome} {frase}
           </Text>
           <Text className={textoSecundario}>Vínculo: nível {nivel}</Text>
         </View>
