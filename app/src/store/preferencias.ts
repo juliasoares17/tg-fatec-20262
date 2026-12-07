@@ -2,13 +2,22 @@ import Storage from "expo-sqlite/kv-store";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { FUNDO_PADRAO } from "@/constants/fundos";
-import { ITENS } from "@/data/itens";
+import { SOM_PADRAO } from "@/constants/sons";
+import { ITENS, CategoriaItem } from "@/data/itens";
 import { estaDesbloqueado, useLoja } from "@/store/loja";
 import { diaHoje } from "@/utils/datas";
 
+// Diz se um item existe, é da categoria certa e já foi desbloqueado na loja.
+function podeUsar(itemId: string, categoria: CategoriaItem) {
+  const item = ITENS.find((candidato) => candidato.id === itemId);
+  return !!item && item.categoria === categoria && estaDesbloqueado(item, useLoja.getState().desbloqueados);
+}
+
 type EstadoPreferencias = {
   fundoId: string;
+  somAmbienteId: string;
   curiosidadeLidaEm: string | null;
+  usarSom: (itemId: string) => boolean;
   marcarCuriosidadeLida: () => boolean;
   usarFundo: (itemId: string) => boolean;
 };
@@ -21,12 +30,19 @@ export const usePreferencias = create<EstadoPreferencias>()(
       curiosidadeLidaEm: null,
       fundoId: FUNDO_PADRAO,
 
-      // Troca o fundo da tela inicial, só se o item for um fundo já desbloqueado na loja.
+      // Troca o fundo da tela inicial, só se for um fundo já desbloqueado na loja.
       usarFundo: (itemId) => {
-        const item = ITENS.find((candidato) => candidato.id === itemId);
-        if (!item || item.categoria !== "fundo") return false;
-        if (!estaDesbloqueado(item, useLoja.getState().desbloqueados)) return false;
+        if (!podeUsar(itemId, "fundo")) return false;
         set({ fundoId: itemId });
+        return true;
+      },
+
+      somAmbienteId: SOM_PADRAO,
+
+      // Troca o som ambiente, só se for um som já desbloqueado na loja.
+      usarSom: (itemId) => {
+        if (!podeUsar(itemId, "som")) return false;
+        set({ somAmbienteId: itemId });
         return true;
       },
 

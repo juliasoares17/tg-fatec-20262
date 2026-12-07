@@ -7,6 +7,8 @@ import { botaoPrincipal, cartao, texto } from "@/constants/estilos";
 import { visualDoFundo } from "@/constants/fundos";
 import { CategoriaItem, Item, ITENS } from "@/data/itens";
 import { estaDesbloqueado, useLoja } from "@/store/loja";
+import { SOM_PADRAO } from "@/constants/sons";
+import { useSomAmbiente } from "@/services/somAmbiente";
 import { usePet } from "@/store/pet";
 
 const NOMES_CATEGORIAS: Record<CategoriaItem, string> = {
@@ -23,6 +25,8 @@ export function Loja({ onFechar }: { onFechar: () => void }) {
   const desbloqueados = useLoja((estado) => estado.desbloqueados);
   const comprar = useLoja((estado) => estado.comprar);
   const [aviso, setAviso] = useState("");
+  const [previaId, setPreviaId] = useState<string | null>(null);
+  useSomAmbiente(previaId ?? SOM_PADRAO, previaId !== null);
 
   // Só mostra as categorias que já têm itens no catálogo.
   const categorias = (Object.keys(NOMES_CATEGORIAS) as CategoriaItem[]).filter((categoria) =>
@@ -73,6 +77,11 @@ export function Loja({ onFechar }: { onFechar: () => void }) {
                     />
                   )}
                   <Text className={`flex-1 text-base ${texto}`}>{item.nome}</Text>
+                  {item.categoria === "som" && item.arquivo && (
+                    <Pressable onPress={() => setPreviaId(previaId === item.id ? null : item.id)} className="px-2 py-1">
+                      <Text className="text-emerald-600">{previaId === item.id ? "⏸" : "▶"}</Text>
+                    </Pressable>
+                  )}
                   {desbloqueado ? (
                     <Text className="text-emerald-600 font-bold">{item.preco === 0 ? "Grátis" : "✓ Seu"}</Text>
                   ) : (

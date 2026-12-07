@@ -7,6 +7,8 @@ import { botaoPrincipal, opcao, texto, textoSecundario } from "@/constants/estil
 import { usePet } from "@/store/pet";
 import { TelaAtividade } from "./TelaAtividade";
 import { confirmarInterrupcao } from "./confirmarInterrupcao";
+import { useSomAmbiente } from "@/services/somAmbiente";
+import { usePreferencias } from "@/store/preferencias";
 
 type Fase = { nome: string; segundos: number; escala: number };
 type TipoRespiracao = { id: string; nome: string; descricao: string; fases: Fase[] };
@@ -56,6 +58,8 @@ export function Respiracao({ onFechar }: { onFechar: () => void }) {
   const [indiceFase, setIndiceFase] = useState(0);
   const [contagem, setContagem] = useState(0);
   const [concluido, setConcluido] = useState(false);
+  const somAmbienteId = usePreferencias((estado) => estado.somAmbienteId);
+  useSomAmbiente(somAmbienteId, rodando);
   const fimRef = useRef(0);
 
   const escala = useSharedValue(PEQUENO);

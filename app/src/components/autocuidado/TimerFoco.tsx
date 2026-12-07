@@ -6,6 +6,8 @@ import { AppState, Pressable, Text, View } from "react-native";
 import { botaoPrincipal, opcao, texto, textoSecundario } from "@/constants/estilos";
 import { useFoco } from "@/store/foco";
 import { usePet } from "@/store/pet";
+import { useSomAmbiente } from "@/services/somAmbiente";
+import { usePreferencias } from "@/store/preferencias";
 import { TelaAtividade } from "./TelaAtividade";
 import { confirmarInterrupcao } from "./confirmarInterrupcao";
 
@@ -34,6 +36,8 @@ export function TimerFoco({ onFechar }: { onFechar: () => void }) {
   const emAndamento = sessao?.status === "em andamento";
   const concluida = iniciouAqui && sessao?.status === "concluida";
   const cancelada = iniciouAqui && sessao?.status === "cancelada";
+  const somAmbienteId = usePreferencias((estado) => estado.somAmbienteId);
+  useSomAmbiente(somAmbienteId, emAndamento);
 
   // Enquanto a sessão está em andamento, atualiza o tempo restante e conclui quando ele chega a zero.
   useEffect(() => {
