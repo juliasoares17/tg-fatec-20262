@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import { estaDisponivel, Item, ITENS } from "@/data/itens";
+import { dataLocal } from "@/utils/datas";
 import { usePet } from "@/store/pet";
 
 //um registro por item comprado.
@@ -13,6 +14,18 @@ export type ResultadoCompra = "comprado" | "jaDesbloqueado" | "saldoInsuficiente
 // Diz se um item pode ser usado: os de preço zero sempre podem, os outros só depois de comprados.
 export function estaDesbloqueado(item: Item, desbloqueados: ItemDesbloqueado[]) {
   return estaDisponivel(item, desbloqueados.map((registro) => registro.itemId));
+}
+
+// Temas de curiosidade que entram na seleção de um dia: os grátis e os comprados ANTES desse dia.
+// Assim, comprar um tema não troca a curiosidade de hoje, que só muda à meia-noite.
+export function temasDeCuriosidadeDoDia(desbloqueados: ItemDesbloqueado[], dia = dataLocal()) {
+  return ITENS.filter((item) => item.categoria === "tema-curiosidade")
+    .filter((item) => {
+      if (item.preco === 0) return true;
+      const registro = desbloqueados.find((compra) => compra.itemId === item.id);
+      return !!registro && dataLocal(new Date(registro.desbloqueadoEm)) < dia;
+    })
+    .map((item) => item.id);
 }
 
 type EstadoLoja = {

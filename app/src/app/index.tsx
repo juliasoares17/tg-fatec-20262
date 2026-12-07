@@ -14,7 +14,8 @@ import { ALTURA_DO_CHAO, PROPORCAO_DO_FUNDO, visualDoFundo } from "@/constants/f
 import { curiosidadeDoDia } from "@/data/curiosidades";
 import { useMetas } from "@/store/metas";
 import { usePreferencias } from "@/store/preferencias";
-import { diaHoje } from "@/utils/datas";
+import { temasDeCuriosidadeDoDia, useLoja } from "@/store/loja";
+import { dataLocal, diaHoje } from "@/utils/datas";
 import { calcularNivel, usePet } from "@/store/pet";
 
 // Escolhe a expressão do pet pelo horário, pela atividade recente e pelo vínculo.
@@ -66,6 +67,10 @@ export default function Inicio() {
   }, []);
 
   const { expressao, frase } = expressaoDoPet(pet.ultimaAtividadeEm, nivel, agora);
+  // A curiosidade do dia usa o mesmo relógio do pet, então também troca à meia-noite com o app aberto
+  const desbloqueados = useLoja((estado) => estado.desbloqueados);
+  const diaAtual = dataLocal(new Date(agora));
+  const curiosidade = curiosidadeDoDia(temasDeCuriosidadeDoDia(desbloqueados, diaAtual), diaAtual);
 
   function concluir(id: string) {
     if (concluirMeta(id)) {
@@ -186,7 +191,7 @@ export default function Inicio() {
         {/* CURIOSIDADE DO DIA */}
         <View className={`${cartao} gap-3`}>
           <Text className={`text-lg font-bold ${texto}`}>💡 Curiosidade do dia</Text>
-          <Text className={texto}>{curiosidadeDoDia()}</Text>
+          <Text className={texto}>{curiosidade.texto}</Text>
           {diaHoje(curiosidadeLidaEm) ? (
             <Text className={textoSecundario}>Você já leu a curiosidade de hoje!</Text>
           ) : (

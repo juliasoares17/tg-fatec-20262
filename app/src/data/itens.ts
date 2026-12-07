@@ -24,6 +24,15 @@ export const FUNDOS = {
   noite: "fundo-noite",
 } as const;
 
+// Identificadores dos temas de curiosidades; cada um é um item da loja.
+export const TEMAS_DE_CURIOSIDADE = {
+  variadas: "tema-curiosidades-variadas",
+  espaco: "tema-curiosidades-espaco",
+  mundo: "tema-curiosidades-mundo",
+  corpo: "tema-curiosidades-corpo",
+  brasil: "tema-curiosidades-brasil",
+} as const;
+
 // Catálogo fixo de itens. Um identificador publicado nunca deve ser alterado nem removido.
 export const ITENS: Item[] = [
   { id: TEMAS_DE_REFLEXAO.basico, nome: "Pacote básico", categoria: "tema-reflexao", preco: 0 },
@@ -34,6 +43,11 @@ export const ITENS: Item[] = [
   { id: FUNDOS.jardim, nome: "Jardim", categoria: "fundo", preco: 60, arquivo: "jardim.png" },
   { id: FUNDOS.praia, nome: "Praia ao entardecer", categoria: "fundo", preco: 60, arquivo: "praia.png" },
   { id: FUNDOS.noite, nome: "Noite nas montanhas", categoria: "fundo", preco: 60, arquivo: "noite.png" },
+  { id: TEMAS_DE_CURIOSIDADE.variadas, nome: "Variadas", categoria: "tema-curiosidade", preco: 0 },
+  { id: TEMAS_DE_CURIOSIDADE.espaco, nome: "Espaço", categoria: "tema-curiosidade", preco: 40 },
+  { id: TEMAS_DE_CURIOSIDADE.mundo, nome: "Pelo mundo", categoria: "tema-curiosidade", preco: 40 },
+  { id: TEMAS_DE_CURIOSIDADE.corpo, nome: "Corpo humano", categoria: "tema-curiosidade", preco: 40 },
+  { id: TEMAS_DE_CURIOSIDADE.brasil, nome: "Natureza do Brasil", categoria: "tema-curiosidade", preco: 40 },
 ];
 
 // Itens com preço zero estão sempre disponíveis; os demais, só depois de desbloqueados.
