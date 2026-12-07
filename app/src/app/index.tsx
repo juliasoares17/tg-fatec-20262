@@ -1,7 +1,7 @@
 import * as Haptics from "expo-haptics";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, AppState, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, AppState, Image, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 
 import { Aterramento } from "@/components/inicio/Aterramento";
 import { JogoMemoria } from "@/components/inicio/JogoMemoria";
@@ -10,6 +10,7 @@ import { ModalAtividade } from "@/components/autocuidado/ModalAtividade";
 import { Expressao, PetDesenho } from "@/components/pet/PetDesenho";
 import { Loja } from "@/components/loja/Loja";
 import { botaoPrincipal, cartao, texto, textoSecundario } from "@/constants/estilos";
+import { ALTURA_DO_CHAO, PROPORCAO_DO_FUNDO, visualDoFundo } from "@/constants/fundos";
 import { curiosidadeDoDia } from "@/data/curiosidades";
 import { useMetas } from "@/store/metas";
 import { usePreferencias } from "@/store/preferencias";
@@ -34,6 +35,11 @@ export default function Inicio() {
   const { metas, adicionarMeta, removerMeta, concluirMeta } = useMetas();
   const curiosidadeLidaEm = usePreferencias((estado) => estado.curiosidadeLidaEm);
   const marcarCuriosidadeLida = usePreferencias((estado) => estado.marcarCuriosidadeLida);
+  const fundoId = usePreferencias((estado) => estado.fundoId);
+  const fundo = visualDoFundo(fundoId);
+  const { width: largura } = useWindowDimensions();
+  const alturaDoCenario = largura / PROPORCAO_DO_FUNDO;
+  const TAMANHO_DO_PET = 180;
   const [novaMeta, setNovaMeta] = useState("");
   const [aterramentoAberto, setAterramentoAberto] = useState(false);
   const [jogoAberto, setJogoAberto] = useState(false);
@@ -90,16 +96,30 @@ export default function Inicio() {
 
   return (
     <>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }}>
-        {/* PET */}
-        <View className={`${cartao} items-center gap-1 py-6`}>
-          <PetDesenho cor={pet.cor} expressao={expressao} tamanho={180} />
+      {/* A cor do chão preenche a rolagem toda: ao descer, o chão "sobe" até ocupar a tela. */}
+      <ScrollView style={{ backgroundColor: fundo.corDoChao }} contentContainerStyle={{ paddingBottom: 20 }}>
+        {/* CENÁRIO + PET */}
+        <View style={{ width: largura, height: alturaDoCenario }}>
+          <Image source={fundo.imagem} style={{ position: "absolute", width: largura, height: alturaDoCenario }} />
+          <View
+            style={{
+              position: "absolute",
+              left: (largura - TAMANHO_DO_PET) / 2,
+              // Coloca os pés do pet na linha do chão do cenário.
+              top: alturaDoCenario * ALTURA_DO_CHAO - TAMANHO_DO_PET * 0.87,
+            }}
+          >
+            <PetDesenho cor={pet.cor} expressao={expressao} tamanho={TAMANHO_DO_PET} />
+          </View>
+        </View>
+        <View style={{ padding: 20, gap: 20 }}>
+        {/* PET: nome e frase, já em cima do chão */}
+        <View className="items-center gap-1">
           <Text className={`text-xl font-bold ${texto}`}>
             {pet.nome} {frase}
           </Text>
           <Text className={textoSecundario}>Vínculo: nível {nivel}</Text>
         </View>
-
         {/* ATALHOS */}
         <View className="flex-row gap-3">
           <Pressable onPress={() => router.navigate("/conversa")} className={`${cartao} flex-1 items-center`}>
@@ -176,6 +196,7 @@ export default function Inicio() {
           )}
         </View>
 
+        </View>
       </ScrollView>
 
       <ModalAtividade visivel={aterramentoAberto}>

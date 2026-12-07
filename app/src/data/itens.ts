@@ -16,12 +16,24 @@ export const TEMAS_DE_REFLEXAO = {
   relacoes: "tema-reflexoes-relacoes",
 } as const;
 
+// Identificadores dos fundos da tela inicial; cada um é um item da loja.
+export const FUNDOS = {
+  quarto: "fundo-quarto",
+  jardim: "fundo-jardim",
+  praia: "fundo-praia",
+  noite: "fundo-noite",
+} as const;
+
 // Catálogo fixo de itens. Um identificador publicado nunca deve ser alterado nem removido.
 export const ITENS: Item[] = [
   { id: TEMAS_DE_REFLEXAO.basico, nome: "Pacote básico", categoria: "tema-reflexao", preco: 0 },
   { id: TEMAS_DE_REFLEXAO.gratidao, nome: "Gratidão", categoria: "tema-reflexao", preco: 40 },
   { id: TEMAS_DE_REFLEXAO.sonhos, nome: "Sonhos e planos", categoria: "tema-reflexao", preco: 40 },
   { id: TEMAS_DE_REFLEXAO.relacoes, nome: "Pessoas queridas", categoria: "tema-reflexao", preco: 40 },
+  { id: FUNDOS.quarto, nome: "Quartinho", categoria: "fundo", preco: 0, arquivo: "quartinho.png" },
+  { id: FUNDOS.jardim, nome: "Jardim", categoria: "fundo", preco: 60, arquivo: "jardim.png" },
+  { id: FUNDOS.praia, nome: "Praia ao entardecer", categoria: "fundo", preco: 60, arquivo: "praia.png" },
+  { id: FUNDOS.noite, nome: "Noite nas montanhas", categoria: "fundo", preco: 60, arquivo: "noite.png" },
 ];
 
 // Itens com preço zero estão sempre disponíveis; os demais, só depois de desbloqueados.

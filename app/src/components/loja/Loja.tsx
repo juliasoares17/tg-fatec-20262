@@ -1,9 +1,10 @@
 import * as Haptics from "expo-haptics";
 import { useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, Text, View, Image } from "react-native";
 
 import { TelaAtividade } from "@/components/autocuidado/TelaAtividade";
 import { botaoPrincipal, cartao, texto } from "@/constants/estilos";
+import { visualDoFundo } from "@/constants/fundos";
 import { CategoriaItem, Item, ITENS } from "@/data/itens";
 import { estaDesbloqueado, useLoja } from "@/store/loja";
 import { usePet } from "@/store/pet";
@@ -65,6 +66,12 @@ export function Loja({ onFechar }: { onFechar: () => void }) {
               const temSaldo = diamantes >= item.preco;
               return (
                 <View key={item.id} className={`${cartao} flex-row items-center gap-3`}>
+                  {item.categoria === "fundo" && (
+                    <Image
+                      source={visualDoFundo(item.id).imagem}
+                      style={{ width: 48, height: 60, borderRadius: 8 }}
+                    />
+                  )}
                   <Text className={`flex-1 text-base ${texto}`}>{item.nome}</Text>
                   {desbloqueado ? (
                     <Text className="text-emerald-600 font-bold">{item.preco === 0 ? "Grátis" : "✓ Seu"}</Text>
