@@ -1,6 +1,6 @@
 import { vibrarSucesso, vibrarToque } from "@/services/vibracao";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { AppState, Pressable, Text, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { botaoPrincipal, opcao, texto, textoSecundario } from "@/constants/estilos";
@@ -58,6 +58,7 @@ export function Respiracao({ onFechar }: { onFechar: () => void }) {
   const [indiceFase, setIndiceFase] = useState(0);
   const [contagem, setContagem] = useState(0);
   const [concluido, setConcluido] = useState(false);
+  const [interrompidoAoSair, setInterrompidoAoSair] = useState(false);
   const somAmbienteId = usePreferencias((estado) => estado.somAmbienteId);
   useSomAmbiente(somAmbienteId, rodando);
   const fimRef = useRef(0);
@@ -94,10 +95,23 @@ export function Respiracao({ onFechar }: { onFechar: () => void }) {
     };
   }, [rodando, indiceFase]);
 
+  // Sair do aplicativo durante o exercício o interrompe, sem recompensa, como no timer de foco
+  useEffect(() => {
+    if (!rodando) return;
+    const assinatura = AppState.addEventListener("change", (situacao) => {
+      if (situacao === "background") {
+        encerrarAnimacao();
+        setInterrompidoAoSair(true);
+      }
+    });
+    return () => assinatura.remove();
+  }, [rodando]);
+
   function iniciar() {
     fimRef.current = Date.now() + minutos * 60 * 1000;
     setIndiceFase(0);
     setConcluido(false);
+    setInterrompidoAoSair(false);
     setRodando(true);
   }
 
@@ -184,7 +198,11 @@ export function Respiracao({ onFechar }: { onFechar: () => void }) {
           ) : null}
         </View>
       </View>
-
+      {interrompidoAoSair && !rodando && (
+        <Text className={`text-center mt-4 ${textoSecundario}`}>
+          O exercício foi interrompido porque você saiu do app. Tudo bem, é só começar de novo quando quiser.
+        </Text>
+      )}
       <View className="items-center mt-6">
         <Pressable onPress={rodando ? parar : iniciar} className={botaoPrincipal}>
           <Text className="text-white font-bold">{rodando ? "Parar" : "Começar"}</Text>
