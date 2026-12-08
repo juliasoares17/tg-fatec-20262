@@ -3,15 +3,17 @@ import { Platform } from "react-native";
 
 const CANAL = "lembretes";
 
-// Mostra o lembrete mesmo se o app estiver aberto na hora.
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: false,
-    shouldSetBadge: false,
-  }),
-});
+// Mostra o lembrete mesmo se o app estiver aberto na hora. Chamada uma vez, quando o app abre.
+export function configurarNotificacoes() {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
+}
 
 // Pede permissão para notificações. Retorna true se o usuário permitiu.
 export async function pedirPermissaoDeNotificacao() {

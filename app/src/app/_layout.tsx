@@ -4,8 +4,12 @@ import { useEffect, useState } from "react";
 
 import { ProcessoInicial } from "@/components/inicio/ProcessoInicial";
 import { usePet } from "@/store/pet";
+import { configurarNotificacoes } from "@/services/lembretes";
 
 export default function Layout() {
+  useEffect(() => {
+    configurarNotificacoes();
+  }, []);
   const configuracaoConcluida = usePet((estado) => estado.configuracaoConcluida);
 
   // Espera os dados salvos do pet carregarem antes de decidir qual tela mostrar,

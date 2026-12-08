@@ -15,19 +15,25 @@ function obterChave() {
   return chave;
 }
 
-// Abre o banco criptografado (SQLCipher) e garante a tabela de armazenamento.
-const banco = SQLite.openDatabaseSync("pipoca.db");
-banco.execSync(`PRAGMA key = '${obterChave()}'`);
-banco.execSync("CREATE TABLE IF NOT EXISTS armazenamento (chave TEXT PRIMARY KEY NOT NULL, valor TEXT NOT NULL)");
+let banco: SQLite.SQLiteDatabase | null = null;
+
+// Abre o banco criptografado (SQLCipher) no primeiro uso, e reaproveita a mesma conexão depois.
+function abrirBanco() {
+  if (banco) return banco;
+  banco = SQLite.openDatabaseSync("pipoca.db");
+  banco.execSync(`PRAGMA key = '${obterChave()}'`);
+  banco.execSync("CREATE TABLE IF NOT EXISTS armazenamento (chave TEXT PRIMARY KEY NOT NULL, valor TEXT NOT NULL)");
+  return banco;
+}
 
 // Camada de persistência usada pelas stores do Zustand - tudo é gravado no banco criptografado.
 export const armazenamentoSeguro: StateStorage = {
   getItem: (chave) =>
-    banco.getFirstSync<{ valor: string }>("SELECT valor FROM armazenamento WHERE chave = ?", [chave])?.valor ?? null,
+    abrirBanco().getFirstSync<{ valor: string }>("SELECT valor FROM armazenamento WHERE chave = ?", [chave])?.valor ?? null,
   setItem: (chave, valor) => {
-    banco.runSync("INSERT OR REPLACE INTO armazenamento (chave, valor) VALUES (?, ?)", [chave, valor]);
+    abrirBanco().runSync("INSERT OR REPLACE INTO armazenamento (chave, valor) VALUES (?, ?)", [chave, valor]);
   },
   removeItem: (chave) => {
-    banco.runSync("DELETE FROM armazenamento WHERE chave = ?", [chave]);
+    abrirBanco().runSync("DELETE FROM armazenamento WHERE chave = ?", [chave]);
   },
 };
