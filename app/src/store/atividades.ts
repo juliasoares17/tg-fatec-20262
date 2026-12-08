@@ -1,5 +1,5 @@
 import * as Crypto from "expo-crypto";
-import Storage from "expo-sqlite/kv-store";
+import { armazenamentoSeguro } from "@/persistencia/armazenamentoSeguro";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -89,7 +89,7 @@ export const useAtividades = create<EstadoAtividades>()(
     }),
     {
       name: "atividades",
-      storage: createJSONStorage(() => Storage),
+      storage: createJSONStorage(() => armazenamentoSeguro),
       onRehydrateStorage: () => (estado) => estado?.excluirAntigos(),
     }
   )

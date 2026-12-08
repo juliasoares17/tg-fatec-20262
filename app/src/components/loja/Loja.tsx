@@ -1,4 +1,4 @@
-import * as Haptics from "expo-haptics";
+import { vibrarSucesso, vibrarToque } from "@/services/vibracao";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View, Image } from "react-native";
 
@@ -48,7 +48,7 @@ export function Loja({ onFechar }: { onFechar: () => void }) {
   function finalizarCompra(item: Item) {
     const resultado = comprar(item.id);
     if (resultado === "comprado") {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      vibrarSucesso();
       setAviso(`"${item.nome}" agora é seu! 🎉`);
     } else if (resultado === "saldoInsuficiente") {
       setAviso(AVISO_SEM_SALDO);

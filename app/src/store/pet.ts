@@ -1,4 +1,4 @@
-import Storage from "expo-sqlite/kv-store";
+import { armazenamentoSeguro } from "@/persistencia/armazenamentoSeguro";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { useAtividades } from "@/store/atividades";
@@ -128,7 +128,7 @@ export const usePet = create<EstadoPet>()(
     }),
     {
       name: "pet",
-      storage: createJSONStorage(() => Storage),
+      storage: createJSONStorage(() => armazenamentoSeguro),
       onRehydrateStorage: () => (estado) => estado?.garantirDataDeCriacao(),
     }
   )

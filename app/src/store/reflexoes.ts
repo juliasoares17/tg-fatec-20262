@@ -1,5 +1,5 @@
 import * as Crypto from "expo-crypto";
-import Storage from "expo-sqlite/kv-store";
+import { armazenamentoSeguro } from "@/persistencia/armazenamentoSeguro";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -51,6 +51,6 @@ export const useReflexoes = create<EstadoReflexoes>()(
           reflexoes: estado.reflexoes.filter((reflexao) => reflexao.id !== id),
         })),
     }),
-    { name: "reflexoes", storage: createJSONStorage(() => Storage) }
+    { name: "reflexoes", storage: createJSONStorage(() => armazenamentoSeguro) }
   )
 );

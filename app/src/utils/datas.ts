@@ -37,3 +37,13 @@ export function numeroDoDia(dia = dataLocal()) {
   const [ano, mes, numero] = dia.split("-").map(Number);
   return Date.UTC(ano, mes - 1, numero) / UM_DIA_EM_MS;
 }
+
+// Soma minutos a um horário "HH:MM", dando a volta no relógio (23:30 + 60 = 00:30).
+export function somarMinutos(horario: string, minutos: number) {
+  const [hora, minuto] = horario.split(":").map(Number);
+  const umDia = 24 * 60;
+  const total = (((hora * 60 + minuto + minutos) % umDia) + umDia) % umDia;
+  const novaHora = String(Math.floor(total / 60)).padStart(2, "0");
+  const novoMinuto = String(total % 60).padStart(2, "0");
+  return `${novaHora}:${novoMinuto}`;
+}

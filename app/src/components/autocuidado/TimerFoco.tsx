@@ -1,4 +1,4 @@
-import * as Haptics from "expo-haptics";
+import { vibrarSucesso, vibrarToque } from "@/services/vibracao";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useEffect, useState } from "react";
 import { AppState, Pressable, Text, View } from "react-native";
@@ -50,7 +50,7 @@ export function TimerFoco({ onFechar }: { onFechar: () => void }) {
       if (faltam <= 0) {
         clearInterval(relogio);
         if (concluirSessao()) {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          vibrarSucesso();
         }
       }
     }, 250);

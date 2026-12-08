@@ -1,5 +1,5 @@
 import * as Crypto from "expo-crypto";
-import Storage from "expo-sqlite/kv-store";
+import { armazenamentoSeguro } from "@/persistencia/armazenamentoSeguro";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -47,6 +47,6 @@ export const useMetas = create<EstadoMetas>()(
         return true;
       },
     }),
-    { name: "metas", storage: createJSONStorage(() => Storage) }
+    { name: "metas", storage: createJSONStorage(() => armazenamentoSeguro) }
   )
 );

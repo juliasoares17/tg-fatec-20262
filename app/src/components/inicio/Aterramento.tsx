@@ -1,4 +1,4 @@
-import * as Haptics from "expo-haptics";
+import { vibrarSucesso, vibrarToque } from "@/services/vibracao";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
@@ -28,7 +28,7 @@ export function Aterramento({ onFechar }: { onFechar: () => void }) {
     if (novas.length === CORES.length) {
       setConcluido(true);
       usePet.getState().registrarAtividade("aterramento");
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      vibrarSucesso();
     }
   }
 

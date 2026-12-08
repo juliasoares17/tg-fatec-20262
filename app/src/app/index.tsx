@@ -1,4 +1,4 @@
-import * as Haptics from "expo-haptics";
+import { vibrarSucesso, vibrarToque } from "@/services/vibracao";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, AppState, Image, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
@@ -75,7 +75,7 @@ export default function Inicio() {
   function concluir(id: string) {
     if (concluirMeta(id)) {
       pet.registrarAtividade("meta");
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      vibrarSucesso();
     }
   }
 

@@ -1,5 +1,5 @@
 import * as Crypto from "expo-crypto";
-import Storage from "expo-sqlite/kv-store";
+import { armazenamentoSeguro } from "@/persistencia/armazenamentoSeguro";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { enviarMensagem } from "@/services/api";
@@ -100,7 +100,7 @@ export const useConversa = create<EstadoConversa>()(
     }),
     {
       name: "conversa",
-      storage: createJSONStorage(() => Storage),
+      storage: createJSONStorage(() => armazenamentoSeguro),
       onRehydrateStorage: () => (estado) => estado?.excluirAntigas(),
     }
   )

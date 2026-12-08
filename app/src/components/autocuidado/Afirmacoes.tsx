@@ -1,4 +1,4 @@
-import * as Haptics from "expo-haptics";
+import { vibrarSucesso, vibrarToque } from "@/services/vibracao";
 import * as Speech from "expo-speech";
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from "expo-speech-recognition";
 import { useRef, useState } from "react";
@@ -80,7 +80,7 @@ export function Afirmacoes({ onFechar }: { onFechar: () => void }) {
     setRepeticoes(total);
     setAviso("");
     setComemoracao(mensagem);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    vibrarSucesso();
     falar(mensagem, usePet.getState().voz);
 
     if (total === REPETICOES) {

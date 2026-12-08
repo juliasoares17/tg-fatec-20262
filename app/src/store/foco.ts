@@ -1,4 +1,4 @@
-import Storage from "expo-sqlite/kv-store";
+import { armazenamentoSeguro } from "@/persistencia/armazenamentoSeguro";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -60,7 +60,7 @@ export const useFoco = create<EstadoFoco>()(
     }),
     {
       name: "foco",
-      storage: createJSONStorage(() => Storage),
+      storage: createJSONStorage(() => armazenamentoSeguro),
       // Se o app foi fechado com uma sessão em andamento, ela é cancelada quando ele abre de novo.
       onRehydrateStorage: () => (estado) => estado?.cancelar(),
     }

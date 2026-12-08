@@ -1,4 +1,4 @@
-import * as Haptics from "expo-haptics";
+import { vibrarSucesso, vibrarToque } from "@/services/vibracao";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -126,7 +126,7 @@ export function Respiracao({ onFechar }: { onFechar: () => void }) {
     encerrarAnimacao();
     setConcluido(true);
     usePet.getState().registrarAtividade("respiracao");
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    vibrarSucesso();
   }
 
   return (

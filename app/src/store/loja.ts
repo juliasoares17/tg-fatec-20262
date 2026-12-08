@@ -1,4 +1,4 @@
-import Storage from "expo-sqlite/kv-store";
+import { armazenamentoSeguro } from "@/persistencia/armazenamentoSeguro";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -51,6 +51,6 @@ export const useLoja = create<EstadoLoja>()(
         return "comprado";
       },
     }),
-    { name: "loja", storage: createJSONStorage(() => Storage) }
+    { name: "loja", storage: createJSONStorage(() => armazenamentoSeguro) }
   )
 );

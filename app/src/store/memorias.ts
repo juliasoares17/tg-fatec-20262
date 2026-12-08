@@ -1,5 +1,5 @@
 import * as Crypto from "expo-crypto";
-import Storage from "expo-sqlite/kv-store";
+import { armazenamentoSeguro } from "@/persistencia/armazenamentoSeguro";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { mesmasPalavras, palavrasDe } from "@/utils/textos";
@@ -57,7 +57,7 @@ export const useMemorias = create<EstadoMemorias>()(
           memorias: estado.memorias.filter((memoria) => memoria.id !== id),
         })),
     }),
-    { name: "memorias", storage: createJSONStorage(() => Storage) }
+    { name: "memorias", storage: createJSONStorage(() => armazenamentoSeguro) }
   )
 );
 

@@ -65,7 +65,7 @@ export default function Perfil() {
 
           <Text className={`mt-2 font-bold text-black `}>Vínculo: nível {nivel}</Text>
           <Barra valor={progresso} />
-          {/* Provisório, para testes: mostra os pontos de vínculo */}
+          {/* mostra os pontos de vínculo */}
           <Text className={`text-xs ${textoSecundario}`}>
             {pet.vinculo} pontos ({pet.vinculo % 50}/50)
           </Text>
@@ -107,10 +107,6 @@ export default function Perfil() {
           )}
         </View>
 
-        {/* Botão provisório para testar a evolução */}
-        <Pressable onPress={() => pet.registrarAtividade("reflexao")} className="p-3 rounded-lg bg-neutral-300">
-          <Text className="text-center">Simular atividade (teste)</Text>
-        </Pressable>
       </ScrollView>
       <ModalAtividade visivel={configuracoesAbertas}>
         <Configuracoes onFechar={() => setConfiguracoesAbertas(false)} />
