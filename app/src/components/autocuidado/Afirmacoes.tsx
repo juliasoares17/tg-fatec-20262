@@ -4,7 +4,7 @@ import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from "expo-spe
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { botaoPrincipal, texto, textoSecundario } from "@/constants/estilos";
+import { botaoPrincipal, texto, textoAtividades, textoSecundario, textoSecundarioAtividades } from "@/constants/estilos";
 import { sortearAfirmacao } from "@/data/afirmacoes";
 import { falar } from "@/services/voz";
 import { usePet } from "@/store/pet";
@@ -127,15 +127,15 @@ export function Afirmacoes({ onFechar }: { onFechar: () => void }) {
   return (
     <TelaAtividade titulo="Afirmações" onFechar={fechar}>
       <View className="flex-1 items-center justify-center gap-6">
-        <Text className={`text-2xl font-bold text-center ${texto}`}>"{afirmacao.texto}"</Text>
-        <Text className={textoSecundario}>
+        <Text className={`text-2xl font-bold text-center ${textoAtividades}`}>"{afirmacao.texto}"</Text>
+        <Text className={textoSecundarioAtividades}>
           Repetições: {repeticoes} de {REPETICOES}
         </Text>
 
         {comemoracao ? (
           <View className="items-center gap-1">
             <Text className="text-5xl">🎉</Text>
-            <Text className={`text-center ${texto}`}>{comemoracao}</Text>
+            <Text className={`text-center ${textoAtividades}`}>{comemoracao}</Text>
           </View>
         ) : null}
 
@@ -150,12 +150,12 @@ export function Afirmacoes({ onFechar }: { onFechar: () => void }) {
             <Pressable
               onPress={alternarMicrofone}
               className={`w-20 h-20 rounded-full items-center justify-center ${
-                ouvindo ? "bg-red-500" : "bg-emerald-500"
+                ouvindo ? "bg-red-500" : "bg-[#c3aefc]"
               }`}
             >
               <Text className="text-3xl">{ouvindo ? "⏹️" : "🎤"}</Text>
             </Pressable>
-            <Text className={textoSecundario}>{ouvindo ? "Ouvindo..." : "Toque e fale a frase"}</Text>
+            <Text className={textoSecundarioAtividades}>{ouvindo ? "Ouvindo..." : "Toque e fale a frase"}</Text>
           </View>
         )}
       </View>

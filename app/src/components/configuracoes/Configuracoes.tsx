@@ -5,7 +5,7 @@ import { TelaAtividade } from "@/components/autocuidado/TelaAtividade";
 import { PROPORCAO_DO_FUNDO, visualDoFundo } from "@/constants/fundos";
 import { SOM_PADRAO } from "@/constants/sons";
 import { useSomAmbiente } from "@/services/somAmbiente";
-import { texto, textoSecundario, cartao } from "@/constants/estilos";
+import { texto, textoSecundario, cartao, textoAtividades, textoSecundarioAtividades } from "@/constants/estilos";
 import { ITENS } from "@/data/itens";
 import { somarMinutos } from "@/utils/datas";
 import { estaDesbloqueado, useLoja } from "@/store/loja";
@@ -51,7 +51,7 @@ export function Configuracoes({ onFechar }: { onFechar: () => void }) {
     <TelaAtividade titulo="Configurações" onFechar={onFechar}>
       <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 20 }}>
         {/* FUNDO */}
-        <Text className={`text-xl font-bold ${texto}`}>Fundo da tela inicial</Text>
+        <Text className={`text-xl font-bold ${textoAtividades}`}>Fundo da tela inicial</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
           {FUNDOS_DO_CATALOGO.map((item) => {
             const desbloqueado = estaDesbloqueado(item, desbloqueados);
@@ -70,10 +70,10 @@ export function Configuracoes({ onFechar }: { onFechar: () => void }) {
                     height: ladoDaMiniatura / PROPORCAO_DO_FUNDO,
                     borderRadius: 12,
                     borderWidth: emUso ? 4 : 0,
-                    borderColor: "#10b981",
+                    borderColor: "#c3aefc",
                   }}
                 />
-                <Text className={`text-center text-xs ${emUso ? "font-bold text-black" : textoSecundario}`}>
+                <Text className={`text-center text-xs ${emUso ? "font-bold text-white" : textoSecundarioAtividades}`}>
                   {desbloqueado ? "" : "🔒 "}
                   {item.nome}
                 </Text>
@@ -81,11 +81,11 @@ export function Configuracoes({ onFechar }: { onFechar: () => void }) {
             );
           })}
         </ScrollView>
-        <Text className={`text-xs ${textoSecundario}`}>Os fundos com 🔒 podem ser comprados na Loja, no Início.</Text>
+        <Text className={`text-xs ${textoSecundarioAtividades}`}>Os fundos com 🔒 podem ser comprados na Loja, no Início.</Text>
 
         {/* SOM AMBIENTE */}
-        <Text className={`text-xl font-bold mt-4 ${texto}`}>Som ambiente</Text>
-        <Text className={`text-xs ${textoSecundario}`}>Toca durante o timer de foco e os exercícios de respiração.</Text>
+        <Text className={`text-xl font-bold mt-4 ${textoAtividades}`}>Som ambiente</Text>
+        <Text className={`text-xs ${textoSecundarioAtividades}`}>Toca durante o timer de foco e os exercícios de respiração.</Text>
         {SONS_DO_CATALOGO.map((item) => {
           const desbloqueado = estaDesbloqueado(item, desbloqueados);
           const emUso = item.id === somAmbienteId;
@@ -101,7 +101,7 @@ export function Configuracoes({ onFechar }: { onFechar: () => void }) {
               </Pressable>
               {item.arquivo && (
                 <Pressable onPress={() => setPreviaId(tocandoPrevia ? null : item.id)} className="px-3 py-1">
-                  <Text className="text-emerald-600">{tocandoPrevia ? "⏸ Parar" : "▶ Ouvir"}</Text>
+                  <Text className="text-[#4f3e7a]">{tocandoPrevia ? "⏸ Parar" : "▶ Ouvir"}</Text>
                 </Pressable>
               )}
             </View>
@@ -109,32 +109,32 @@ export function Configuracoes({ onFechar }: { onFechar: () => void }) {
         })}
 
         {/* LEMBRETE DIÁRIO (RF18) */}
-        <Text className={`text-xl font-bold mt-4 ${texto}`}>Lembrete diário</Text>
+        <Text className={`text-xl font-bold mt-4 ${textoAtividades}`}>Lembrete diário</Text>
         <View className={`${cartao} gap-3`}>
           <View className="flex-row items-center gap-3">
             <Text className={`flex-1 ${texto}`}>Receber um lembrete gentil todos os dias</Text>
-            <Switch value={lembretesAtivos} onValueChange={alternarLembretes} />
+            <Switch value={lembretesAtivos} onValueChange={alternarLembretes}   trackColor={{ false: "#a79ebe", true: "#9A86D6" }} thumbColor={lembretesAtivos ? "#4f3e7a" : "#FFFFFF"}/>
           </View>
 
           {/* O horário só aparece com o lembrete ligado: hora em passos de 1h, minutos em passos de 5. */}
           {lembretesAtivos && (
             <View className="flex-row items-center justify-center gap-2">
               <Pressable onPress={() => alterarHorarioLembrete(somarMinutos(horarioLembrete, -60))} className="px-3 py-1">
-                <Text className="text-emerald-600 text-xl">−</Text>
+                <Text className="text-[#302057] text-xl">−</Text>
               </Pressable>
               <Text className={`text-3xl font-bold ${texto}`}>{hora}</Text>
               <Pressable onPress={() => alterarHorarioLembrete(somarMinutos(horarioLembrete, 60))} className="px-3 py-1">
-                <Text className="text-emerald-600 text-xl">+</Text>
+                <Text className="text-[#302057] text-xl">+</Text>
               </Pressable>
 
               <Text className={`text-3xl font-bold ${texto}`}>:</Text>
 
               <Pressable onPress={() => alterarHorarioLembrete(somarMinutos(horarioLembrete, -5))} className="px-3 py-1">
-                <Text className="text-emerald-600 text-xl">−</Text>
+                <Text className="text-[#302057] text-xl">−</Text>
               </Pressable>
               <Text className={`text-3xl font-bold ${texto}`}>{minuto}</Text>
               <Pressable onPress={() => alterarHorarioLembrete(somarMinutos(horarioLembrete, 5))} className="px-3 py-1">
-                <Text className="text-emerald-600 text-xl">+</Text>
+                <Text className="text-[#302057] text-xl">+</Text>
               </Pressable>
             </View>
           )}

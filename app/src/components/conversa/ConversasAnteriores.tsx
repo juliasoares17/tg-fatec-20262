@@ -4,6 +4,7 @@ import { FlatList, Modal, Pressable, Text, View } from "react-native";
 import { BalaoMensagem } from "@/components/conversa/BalaoMensagem";
 import { diasAnteriores, mensagensDoDia, useConversa } from "@/store/conversa";
 import { diaPorExtenso } from "@/utils/datas";
+import { textoAtividades } from "@/constants/estilos";
 
 const texto = "text-neutral-900";
 const textoSecundario = "text-neutral-500";
@@ -25,9 +26,9 @@ export function ConversasAnteriores({ visivel, aoFechar }: Props) {
 
   return (
     <Modal visible={visivel} animationType="slide" onRequestClose={fechar}>
-      <View className="flex-row items-center justify-between p-4 border-b border-neutral-300 dark:border-neutral-700">
+      <View className="flex-row items-center justify-between p-4 mt-10 border-b border-neutral-300 dark:border-neutral-700">
         <Pressable onPress={diaAberto ? () => setDiaAberto(null) : fechar}>
-          <Text className="text-emerald-600 text-base">{diaAberto ? "‹ Voltar" : "Fechar"}</Text>
+          <Text className="text-[#4f3e7a] text-base font-semibold">{diaAberto ? "‹ Voltar" : "Fechar"}</Text>
         </Pressable>
         <Text className={`font-bold text-lg ${texto}`}>
           {diaAberto ? diaPorExtenso(diaAberto) : "Conversas anteriores"}
@@ -55,9 +56,9 @@ export function ConversasAnteriores({ visivel, aoFechar }: Props) {
           renderItem={({ item: dia }) => (
             <Pressable
               onPress={() => setDiaAberto(dia)}
-              className="p-4 rounded-2xl bg-neutral-100 dark:bg-neutral-800"
+              className="p-4 rounded-2xl bg-[#E9E3F6]"
             >
-              <Text className={texto}>{diaPorExtenso(dia)}</Text>
+              <Text className="text-[#302057]">{diaPorExtenso(dia)}</Text>
             </Pressable>
           )}
         />

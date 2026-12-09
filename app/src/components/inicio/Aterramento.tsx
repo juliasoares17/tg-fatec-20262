@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { TelaAtividade } from "@/components/autocuidado/TelaAtividade";
-import { texto, textoSecundario } from "@/constants/estilos";
+import { texto, textoAtividades, textoSecundario, textoSecundarioAtividades } from "@/constants/estilos";
 import { usePet } from "@/store/pet";
 
 const CORES = [
@@ -34,7 +34,7 @@ export function Aterramento({ onFechar }: { onFechar: () => void }) {
 
   return (
     <TelaAtividade titulo="Arco-íris de aterramento" onFechar={onFechar}>
-      <Text className={textoSecundario}>
+      <Text className={textoSecundarioAtividades}>
         Olhe ao seu redor e encontre um objeto de cada cor. Toque na cor quando encontrar.
       </Text>
 
@@ -46,11 +46,11 @@ export function Aterramento({ onFechar }: { onFechar: () => void }) {
               key={cor.nome}
               onPress={() => marcar(cor.nome)}
               className={`flex-row items-center gap-4 p-4 rounded-2xl border ${
-                encontrada ? "border-emerald-500" : "border-neutral-300 dark:border-neutral-700"
+                encontrada ? "border-[#c3aefc]" : "border-[#9a91b3]/70"
               }`}
             >
               <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: cor.hex }} />
-              <Text className={`text-lg flex-1 ${texto}`}>{cor.nome}</Text>
+              <Text className={`text-lg flex-1 ${textoAtividades}`}>{cor.nome}</Text>
               <Text className="text-xl">{encontrada ? "✅" : ""}</Text>
             </Pressable>
           );
@@ -58,7 +58,7 @@ export function Aterramento({ onFechar }: { onFechar: () => void }) {
       </View>
 
       {concluido && (
-        <Text className={`text-center mt-6 ${textoSecundario}`}>
+        <Text className={`text-center mt-6 ${textoSecundarioAtividades}`}>
           Muito bem! Você voltou ao momento presente.
         </Text>
       )}

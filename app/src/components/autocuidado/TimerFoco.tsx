@@ -3,7 +3,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useEffect, useState } from "react";
 import { AppState, Pressable, Text, View } from "react-native";
 
-import { botaoPrincipal, opcao, texto, textoSecundario } from "@/constants/estilos";
+import { botaoPrincipal, opcao, texto, textoAtividades, textoSecundario, textoSecundarioAtividades } from "@/constants/estilos";
 import { useFoco } from "@/store/foco";
 import { usePet } from "@/store/pet";
 import { useSomAmbiente } from "@/services/somAmbiente";
@@ -117,38 +117,38 @@ export function TimerFoco({ onFechar }: { onFechar: () => void }) {
               key={duracao}
               onPress={() => escolherDuracao(duracao)}
               disabled={emAndamento}
-              className={`${opcao} ${selecionada ? "bg-emerald-500 border-emerald-500" : "border-neutral-400"} ${
+              className={`${opcao} ${selecionada ? "bg-[#160347] border-[#c3aefc]" : "border-[#9a91b3]/50"} ${
                 emAndamento && !selecionada ? "opacity-40" : ""
               }`}
             >
-              <Text className={selecionada ? "text-white font-bold" : texto}>{duracao} min</Text>
+              <Text className={selecionada ? "text-white font-bold" : textoSecundarioAtividades}>{duracao} min</Text>
             </Pressable>
           );
         })}
       </View>
 
-      <Text className={`text-7xl font-bold text-center ${texto}`}>{formatar(restante)}</Text>
+      <Text className={`text-7xl font-bold text-center ${textoAtividades}`}>{formatar(restante)}</Text>
 
       {concluida && (
-        <Text className={`text-center mt-4 ${textoSecundario}`}>
+        <Text className={`text-center mt-4 ${textoSecundarioAtividades}`}>
           Foco concluído! {nomePet} está feliz com você.
         </Text>
       )}
       {cancelada && (
-        <Text className={`text-center mt-4 ${textoSecundario}`}>
+        <Text className={`text-center mt-4 ${textoSecundarioAtividades}`}>
           A sessão foi interrompida. Tudo bem, você pode começar outra quando quiser.
         </Text>
       )}
       {emAndamento && (
-        <Text className={`text-center mt-4 ${textoSecundario}`}>
+        <Text className={`text-center mt-4 ${textoSecundarioAtividades}`}>
           Fique no app até o fim para concluir a sessão.
         </Text>
       )}
 
       <View className="flex-row justify-center mt-10">
         {emAndamento ? (
-          <Pressable onPress={interromper} className="rounded-full px-6 py-3 border border-neutral-400">
-            <Text className={texto}>Interromper</Text>
+          <Pressable onPress={interromper} className="rounded-full px-6 py-3 border border-[#9a91b3]/70">
+            <Text className={textoAtividades}>Interromper</Text>
           </Pressable>
         ) : (
           <Pressable onPress={iniciar} className={botaoPrincipal}>

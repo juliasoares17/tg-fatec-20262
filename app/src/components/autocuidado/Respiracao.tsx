@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AppState, Pressable, Text, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { botaoPrincipal, opcao, texto, textoSecundario } from "@/constants/estilos";
+import { botaoPrincipal, opcao, texto, textoSecundario, textoSecundarioAtividades } from "@/constants/estilos";
 import { usePet } from "@/store/pet";
 import { TelaAtividade } from "./TelaAtividade";
 import { confirmarInterrupcao } from "./confirmarInterrupcao";
@@ -154,14 +154,14 @@ export function Respiracao({ onFechar }: { onFechar: () => void }) {
                 <Pressable
                   key={opcaoTipo.id}
                   onPress={() => setTipo(opcaoTipo)}
-                  className={`${opcao} ${selecionado ? "bg-emerald-500 border-emerald-500" : "border-neutral-400"}`}
+                  className={`${opcao} ${selecionado ? "bg-[#160347] border-[#c3aefc]" : "border-[#9a91b3]/50"}`}
                 >
-                  <Text className={selecionado ? "text-white font-bold" : texto}>{opcaoTipo.nome}</Text>
+                  <Text className={selecionado ? "text-white font-bold" : textoSecundarioAtividades}>{opcaoTipo.nome}</Text>
                 </Pressable>
               );
             })}
           </View>
-          <Text className={`text-center ${textoSecundario}`}>{tipo.descricao}</Text>
+          <Text className={`text-center ${textoSecundarioAtividades}`}>{tipo.descricao}</Text>
 
           <View className="flex-row gap-2 justify-center">
             {DURACOES.map((duracao) => {
@@ -170,9 +170,9 @@ export function Respiracao({ onFechar }: { onFechar: () => void }) {
                 <Pressable
                   key={duracao}
                   onPress={() => setMinutos(duracao)}
-                  className={`${opcao} ${selecionada ? "bg-emerald-500 border-emerald-500" : "border-neutral-400"}`}
+                  className={`${opcao} ${selecionada ? "bg-[#160347] border-[#c3aefc]" : "border-[#9a91b3]/50"}`}
                 >
-                  <Text className={selecionada ? "text-white font-bold" : texto}>{duracao} min</Text>
+                  <Text className={selecionada ? "text-white font-bold" : textoSecundarioAtividades}>{duracao} min</Text>
                 </Pressable>
               );
             })}
@@ -183,7 +183,7 @@ export function Respiracao({ onFechar }: { onFechar: () => void }) {
       <View className="flex-1 items-center justify-center">
         <Animated.View
           style={[
-            { width: 240, height: 240, borderRadius: 120, backgroundColor: "#10b981", opacity: 0.85 },
+            { width: 240, height: 240, borderRadius: 120, backgroundColor: "#4f3e7a", opacity: 0.85 },
             estiloCirculo,
           ]}
         />

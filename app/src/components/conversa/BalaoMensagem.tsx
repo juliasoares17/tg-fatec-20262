@@ -11,10 +11,10 @@ export function BalaoMensagem({ mensagem }: { mensagem: Mensagem }) {
   return (
     <View
       className={`max-w-[80%] rounded-2xl px-4 py-2 ${
-        doUsuario ? "self-end bg-emerald-500" : "self-start bg-neutral-200 dark:bg-neutral-700"
+        doUsuario ? "self-end bg-[#4f3e7a]" : "self-start bg-white"
       }`}
     >
-      <Text className={doUsuario ? "text-white" : texto}>{mensagem.texto}</Text>
+      <Text className={doUsuario ? "text-white" : "text-[#4f3e7a]"}>{mensagem.texto}</Text>
     </View>
   );
 }

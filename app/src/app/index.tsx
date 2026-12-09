@@ -119,21 +119,21 @@ export default function Inicio() {
         </View>
         <View style={{ padding: 20, gap: 20 }}>
         {/* PET: nome e frase, já em cima do chão */}
-        <View className="items-center gap-1">
-          <Text className={`text-xl font-bold ${texto}`}>
+        <View className="items-center gap-1 mb-6">
+          <Text className={`text-2xl font-bold ${texto}`}>
             {pet.nome} {frase}
           </Text>
           <Text className={textoSecundario}>Vínculo: nível {nivel}</Text>
         </View>
         {/* ATALHOS */}
-        <View className="flex-row gap-3">
+        <View className="flex-row gap-3 mb-6">
           <Pressable onPress={() => router.navigate("/conversa")} className={`${cartao} flex-1 items-center`}>
             <Text className="text-3xl">💬</Text>
             <Text className={`text-center ${texto}`}>Conversar</Text>
           </Pressable>
           <Pressable onPress={() => setAterramentoAberto(true)} className={`${cartao} flex-1 items-center`}>
             <Text className="text-3xl">🌈</Text>
-            <Text className={`text-center ${texto}`}>Aterramento</Text>
+            <Text className={`text-center ${texto}`}>Arco-íris</Text>
           </Pressable>
           <Pressable onPress={() => setJogoAberto(true)} className={`${cartao} flex-1 items-center`}>
             <Text className="text-3xl">🧠</Text>
@@ -143,7 +143,7 @@ export default function Inicio() {
 
         {/* METAS */}
         <View className="gap-3">
-          <Text className={`text-2xl font-bold ${texto}`}>Metas de hoje</Text>
+          <Text className={`text-2xl font-bold mb-2 ${texto}`}>Metas de hoje</Text>
           {metas.map((meta) => {
             const concluida = diaHoje(meta.concluidaEm);
             return (
@@ -161,16 +161,17 @@ export default function Inicio() {
             );
           })}
 
-          <View className="flex-row gap-2">
+          <View className="flex-row gap-2 items-center">
             <TextInput
               value={novaMeta}
               onChangeText={setNovaMeta}
               onSubmitEditing={adicionar}
               placeholder="Nova meta..."
-              placeholderTextColor="#999"
-              className={`flex-1 border border-neutral-300 dark:border-neutral-600 rounded-full px-4 py-2 ${texto}`}
+              placeholderTextColor="#3939397d"
+              className={`flex-1 h-12 border border-neutral-300 dark:border-neutral-600 rounded-full ${texto}`}
+              style={{ paddingHorizontal: 13, paddingVertical: 0 }}
             />
-            <Pressable onPress={adicionar} className={botaoPrincipal}>
+            <Pressable onPress={adicionar} className="h-12 px-6 rounded-full bg-[#4f3e7a] items-center justify-center">
               <Text className="text-white font-bold">Adicionar</Text>
             </Pressable>
           </View>
@@ -185,7 +186,6 @@ export default function Inicio() {
             <Text className={`text-lg font-bold ${texto}`}>Loja</Text>
             <Text className={textoSecundario}>Troque seus diamantes por itens</Text>
           </View>
-          <Text className={`font-bold ${texto}`}>💎 {pet.diamantes}</Text>
         </Pressable>
 
         {/* CURIOSIDADE DO DIA */}

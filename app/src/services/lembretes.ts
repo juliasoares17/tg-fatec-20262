@@ -34,8 +34,8 @@ export async function agendarLembreteDiario(horario: string, nomePet: string) {
   const [hora, minuto] = horario.split(":").map(Number);
   return Notifications.scheduleNotificationAsync({
     content: {
-      title: `${nomePet} está por aqui 💚`,
-      body: "Que tal um momentinho de autocuidado hoje? Sem pressa.",
+      title: `${nomePet} está por aqui 💜`,
+      body: "Que tal um momentinho de autocuidado hoje? Seu pet adoraria sua companhia😊.",
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, ScrollView, Text } from "react-native";
 
-import { cartao, texto, textoSecundario } from "@/constants/estilos";
+import { cartao, texto, textoSecundario, textoSecundarioAtividades } from "@/constants/estilos";
 import { ITENS } from "@/data/itens";
 import { perguntasDoTema } from "@/data/perguntas";
 import { estaDesbloqueado, useLoja } from "@/store/loja";
@@ -27,7 +27,7 @@ export function EscolhaDePergunta({ aoEscolher, aoVoltar }: Props) {
     return (
       <TelaAtividade titulo={pacote?.nome ?? "Perguntas"} onFechar={() => setPacoteId(null)}>
         <ScrollView contentContainerStyle={{ gap: 12 }}>
-          <Text className={textoSecundario}>Escolha a pergunta que vai guiar sua reflexão.</Text>
+          <Text className={textoSecundarioAtividades}>Escolha a pergunta que vai guiar sua reflexão.</Text>
           {perguntasDoTema(pacoteId).map((pergunta) => (
             <Pressable key={pergunta.id} onPress={() => aoEscolher(pergunta.id)} className={cartao}>
               <Text className={texto}>{pergunta.texto}</Text>

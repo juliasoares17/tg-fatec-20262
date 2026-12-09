@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { botaoPrincipal, cartao, texto, textoSecundario } from "@/constants/estilos";
+import { botaoPrincipal, cartao, texto, textoAtividades, textoSecundario, textoSecundarioAtividades } from "@/constants/estilos";
 import { textoDaPergunta } from "@/data/perguntas";
 import { useReflexoes } from "@/store/reflexoes";
 import { EscolhaDePergunta } from "./EscolhaDePergunta";
@@ -81,8 +81,8 @@ export function Reflexoes({ onFechar }: { onFechar: () => void }) {
               multiline
               textAlignVertical="top"
               placeholder="Escreva com calma, do seu jeito..."
-              placeholderTextColor="#999"
-              className={`min-h-48 border border-neutral-300 rounded-2xl p-4 ${texto}`}
+              placeholderTextColor="#9a91b3"
+              className={`min-h-48 border border-neutral-300 rounded-2xl p-4 ${textoAtividades}`}
             />
 
             <Pressable
@@ -114,7 +114,7 @@ export function Reflexoes({ onFechar }: { onFechar: () => void }) {
         </Pressable>
 
         {reflexoes.length === 0 ? (
-          <Text className={`text-center mt-6 ${textoSecundario}`}>Suas reflexões vão aparecer aqui.</Text>
+          <Text className={`text-center mt-6 ${textoSecundarioAtividades}`}>Suas reflexões vão aparecer aqui.</Text>
         ) : (
           [...reflexoes].reverse().map((reflexao) => (
             <Pressable
@@ -124,7 +124,7 @@ export function Reflexoes({ onFechar }: { onFechar: () => void }) {
               }
               className={`${cartao} gap-1`}
             >
-              <Text className={textoSecundario}>
+              <Text className="text-[#4f3e7a]">
                 {new Date(reflexao.criadaEm).toLocaleDateString("pt-BR")} · {textoDaPergunta(reflexao.perguntaId)}
               </Text>
               <Text className={texto} numberOfLines={3}>

@@ -59,7 +59,7 @@ export function SugestoesDeMetas({ titulosExistentes, onEscolher }: Props) {
       <Text className={`text-xs ${textoSecundario}`}>Sugestões de hoje:</Text>
       <View className="flex-row flex-wrap gap-2">
         {sugestoes.map((sugestao) => (
-          <Pressable key={sugestao} onPress={() => onEscolher(sugestao)} className={`${opcao} border-emerald-500`}>
+          <Pressable key={sugestao} onPress={() => onEscolher(sugestao)} className={`${opcao} border-2 border-[#987ddb]/30 bg-white/30`}>
             <Text className={texto}>+ {sugestao}</Text>
           </Pressable>
         ))}

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View, Image } from "react-native";
 
 import { TelaAtividade } from "@/components/autocuidado/TelaAtividade";
-import { botaoPrincipal, cartao, texto } from "@/constants/estilos";
+import { botaoPrincipal, cartao, texto, textoAtividades, textoSecundario, textoSecundarioAtividades } from "@/constants/estilos";
 import { visualDoFundo } from "@/constants/fundos";
 import { CategoriaItem, Item, ITENS } from "@/data/itens";
 import { estaDesbloqueado, useLoja } from "@/store/loja";
@@ -57,39 +57,61 @@ export function Loja({ onFechar }: { onFechar: () => void }) {
 
   return (
     <TelaAtividade titulo="Loja" onFechar={onFechar}>
-      <Text className={`text-lg mb-2 ${texto}`}>💎 {diamantes} diamantes</Text>
-      {aviso ? <Text className="text-emerald-600 mb-2">{aviso}</Text> : null}
+      <Text className={`text-lg mb-2 ${textoSecundarioAtividades}`}>💎 {diamantes} diamantes</Text>
+      {aviso ? <Text className="text-[#9a91b3] mb-2">{aviso}</Text> : null}
 
       <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: 20 }}>
         {categorias.map((categoria) => (
           <View key={categoria} className="gap-2">
-            <Text className={`text-xl font-bold ${texto}`}>{NOMES_CATEGORIAS[categoria]}</Text>
+            <Text className={`text-xl font-bold ${textoAtividades}`}>{NOMES_CATEGORIAS[categoria]}</Text>
 
             {ITENS.filter((item) => item.categoria === categoria).map((item) => {
               const desbloqueado = estaDesbloqueado(item, desbloqueados);
               const temSaldo = diamantes >= item.preco;
               return (
-                <View key={item.id} className={`${cartao} flex-row items-center gap-3`}>
+                <View key={item.id} className={cartao} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                   {item.categoria === "fundo" && (
                     <Image
                       source={visualDoFundo(item.id).imagem}
                       style={{ width: 48, height: 60, borderRadius: 8 }}
                     />
                   )}
-                  <Text className={`flex-1 text-base ${texto}`}>{item.nome}</Text>
+                  <Text className={`flex-1 text-base ${texto}`} style={{ includeFontPadding: false }}>
+                    {item.nome}
+                  </Text>
                   {item.categoria === "som" && item.arquivo && (
                     <Pressable onPress={() => setPreviaId(previaId === item.id ? null : item.id)} className="px-2 py-1">
-                      <Text className="text-emerald-600">{previaId === item.id ? "⏸" : "▶"}</Text>
+                      <Text className="text-[#4f3e7a]" style={{ includeFontPadding: false }}>
+                        {previaId === item.id ? "⏸" : "▶"}
+                      </Text>
                     </Pressable>
                   )}
                   {desbloqueado ? (
-                    <Text className="text-emerald-600 font-bold">{item.preco === 0 ? "Grátis" : "✓ Seu"}</Text>
+                    <Text className="text-[#4f3e7a] font-bold" style={{ includeFontPadding: false }}>
+                      {item.preco === 0 ? "Grátis" : "✓ Seu"}
+                    </Text>
                   ) : (
                     <Pressable
                       onPress={() => confirmarCompra(item)}
-                      className={`${botaoPrincipal} ${temSaldo ? "" : "opacity-40"}`}
+                      className={`rounded-full bg-[#4f3e7a] ${temSaldo ? "" : "opacity-40"}`}
+                      style={{
+                        height: 40,
+                        paddingHorizontal: 16,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 4,
+                      }}
                     >
-                      <Text className="text-white font-bold">{item.preco} 💎</Text>
+                      <Text
+                        className="text-white font-bold"
+                        style={{ fontSize: 15, lineHeight: 18, includeFontPadding: false, textAlignVertical: "center" }}
+                      >
+                        {item.preco}
+                      </Text>
+                      <Text style={{ fontSize: 14, lineHeight: 18, includeFontPadding: false, textAlignVertical: "center" }}>
+                        💎
+                      </Text>
                     </Pressable>
                   )}
                 </View>

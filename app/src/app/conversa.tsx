@@ -12,6 +12,7 @@ import { ConversasAnteriores } from "@/components/conversa/ConversasAnteriores";
 import { diaDaMensagem, useConversa } from "@/store/conversa";
 import { dataLocal } from "@/utils/datas";
 import { usePet } from "@/store/pet";
+import { textoSecundarioAtividades } from "@/constants/estilos";
 
 const texto = "text-neutral-900 dark:text-neutral-100";
 const textoSecundario = "text-neutral-500 dark:text-neutral-400";
@@ -154,8 +155,9 @@ export default function Conversa() {
 
   return (
     <KeyboardAvoidingView className="flex-1" behavior="padding" keyboardVerticalOffset={90}>
-      <Pressable onPress={() => setHistoricoAberto(true)} className="px-4 pt-3">
-        <Text className="text-emerald-600">🕘 Conversas anteriores</Text>
+      <Pressable onPress={() => setHistoricoAberto(true)} className="flex flex-row items-center gap-4 px-4 py-3 bg-[#9a91b3]">
+        <Text className="text-white text-xl bg-[#302057]/70 flex flex-col rounded-full pb-[6px] px-[6px] font-bold">←</Text>
+        <Text className="text-white font-semibold">🕘 Conversas anteriores</Text>
       </Pressable>
       <FlatList
         ref={lista}
@@ -164,17 +166,17 @@ export default function Conversa() {
         contentContainerStyle={{ padding: 16, gap: 8 }}
         onContentSizeChange={() => lista.current?.scrollToEnd({ animated: true })}
         ListEmptyComponent={
-          <Text className={`text-center mt-10 ${textoSecundario}`}>Diga oi para {pet.nome}!</Text>
+          <Text className={`text-center mt-10 ${textoSecundarioAtividades}`}>Diga oi para {pet.nome}!</Text>
         }
         renderItem={({ item }) => <BalaoMensagem mensagem={item} />}
       />
       {memoriaNova && (
-        <Text className={`px-4 pb-1 ${textoSecundario}`}>
+        <Text className={`px-4 pb-1 ${textoSecundarioAtividades}`}>
           📝 {pet.nome} guardou uma memória: "{memoriaNova}"
         </Text>
       )}
       {carregando && (
-        <Text className={`px-4 pb-1 ${textoSecundario}`}>
+        <Text className={`px-4 pb-1 ${textoSecundarioAtividades}`}>
           {acordando
             ? `${pet.nome} está acordando... isso pode levar até um minuto.`
             : `${pet.nome} está pensando...`}
@@ -182,11 +184,11 @@ export default function Conversa() {
       )}
       {erro ? <Text className="px-4 pb-1 text-red-500">{erro}</Text> : null}
 
-      <View className="flex-row items-center gap-2 p-3 border-t border-neutral-300 dark:border-neutral-700">
+      <View className="flex-row items-center gap-2 p-3 border-t border-[#9a91b3]">
         <Pressable
           onPress={alternarMicrofone}
           className={`w-12 h-12 rounded-full items-center justify-center ${
-            ouvindo ? "bg-red-500" : "bg-neutral-300 dark:bg-neutral-600"
+            ouvindo ? "bg-red-500" : "bg-[#c3aefc]"
           }`}
         >
           <Text className="text-xl">{ouvindo ? "⏹️" : "🎤"}</Text>
@@ -198,14 +200,15 @@ export default function Conversa() {
           onSubmitEditing={() => enviar(entrada)}
           returnKeyType="send"
           placeholder={ouvindo ? "Ouvindo..." : "Escreva uma mensagem..."}
-          placeholderTextColor="#999"
-          className={`flex-1 border border-neutral-300 dark:border-neutral-600 rounded-full px-4 py-2 ${texto}`}
+          placeholderTextColor="#9a91b3"
+          className="flex-1 h-12 border border-[#4f3e7a] rounded-full"
+          style={{ color: "#4f3e7a", paddingHorizontal: 16, paddingVertical: 0 }}
         />
 
         <Pressable
           onPress={() => enviar(entrada)}
           disabled={carregando}
-          className="w-12 h-12 rounded-full bg-emerald-500 items-center justify-center"
+          className="w-12 h-12 rounded-full bg-[#4f3e7a] items-center justify-center"
         >
           <Text className="text-white text-xl">➤</Text>
         </Pressable>

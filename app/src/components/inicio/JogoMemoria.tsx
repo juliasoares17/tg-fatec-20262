@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { TelaAtividade } from "@/components/autocuidado/TelaAtividade";
-import { botaoPrincipal, texto, textoSecundario } from "@/constants/estilos";
+import { botaoPrincipal, texto, textoAtividades, textoSecundario, textoSecundarioAtividades } from "@/constants/estilos";
 import { useJogo } from "@/store/jogo";
 import { usePet } from "@/store/pet";
 
@@ -107,7 +107,7 @@ function mensagemFinal() {
   return (
     <TelaAtividade titulo="Jogo da memória" onFechar={onFechar}>
       <View className="flex-1 items-center justify-center gap-8">
-        <Text className={`text-center ${textoSecundario}`}>
+        <Text className={`text-center ${textoSecundarioAtividades}`}>
           {fase === "inicio" && `${nomePet} vai mostrar uma sequência de cores. Repita na mesma ordem!`}
           {fase === "mostrando" && `Preste atenção à sequência...`}
           {fase === "repetindo" && "Sua vez! Toque nas cores na mesma ordem."}
@@ -131,7 +131,7 @@ function mensagemFinal() {
           ))}
         </View>
 
-        <Text className={texto}>
+        <Text className={textoAtividades}>
           Sequências: {acertos} · Recorde: {maiorSequencia}
         </Text>
 

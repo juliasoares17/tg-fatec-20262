@@ -37,9 +37,9 @@ export default function Autocuidado() {
   return (
     <>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
-        <Pressable onPress={() => setAberta(sugestao.atividade)} className="rounded-2xl p-4 bg-emerald-100 gap-1">
-          <Text className="font-bold text-emerald-800">{cumprimentoDoHorario(momento)}</Text>
-          <Text className="text-emerald-900">{sugestao.mensagem}</Text>
+        <Pressable onPress={() => setAberta(sugestao.atividade)} className="rounded-2xl p-4 mb-7 bg-[#4f3e7a] gap-1">
+          <Text className="font-bold text-white">{cumprimentoDoHorario(momento)}</Text>
+          <Text className="text-white/70">{sugestao.mensagem}</Text>
         </Pressable>
         {ATIVIDADES.map((atividade) => (
           <Pressable
